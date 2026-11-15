@@ -138,6 +138,7 @@ button:hover{
 .customPresetRow button:first-child{
     flex: 1;
     width: auto;
+    min-width: 44px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -148,7 +149,8 @@ button:hover{
     font-weight: bold;
 }
 
-.renamePresetBtn{
+.renamePresetBtn,
+.exportPresetBtn{
     width: 18px !important;
     padding: 5px 0 7px 0 !important;
     margin-left: 2px !important;
