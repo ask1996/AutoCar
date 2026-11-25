@@ -710,20 +710,26 @@ function downloadBrain(){
     URL.revokeObjectURL(url);
 }
 
+// Validates a bare-brain file and writes it as the saved brain. The caller
+// reloads the page so every car is rebuilt from it.
+function importBrainText(text){
+    const brain=JSON.parse(text);
+    if(brain && brain.type===CHECKPOINT_FILE_TYPE){
+        throw new Error("this is a checkpoint file. Use Import File under Presets instead");
+    }
+    if(!isCompatibleBrain(brain,cars[0].brain)){
+        throw new Error("the brain doesn't fit this network. Saved brain not changed");
+    }
+    localStorage.setItem("bestBrain",JSON.stringify(cleanBrain(brain)));
+}
+
 function loadBrainFromFile(event){
     const file=event.target.files[0];
     if(!file) return;
     const reader=new FileReader();
     reader.onload=function(e){
         try{
-            const brain=JSON.parse(e.target.result);
-            if(brain && brain.type===CHECKPOINT_FILE_TYPE){
-                throw new Error("this is a checkpoint file. Use Import File under Presets instead");
-            }
-            if(!isCompatibleBrain(brain,cars[0].brain)){
-                throw new Error("the brain doesn't fit this network. Saved brain not changed");
-            }
-            localStorage.setItem("bestBrain",JSON.stringify(cleanBrain(brain)));
+            importBrainText(e.target.result);
             location.reload();
         }catch(err){
             alert("Invalid brain file: "+err.message);
@@ -757,27 +763,34 @@ function isValidReplayFrames(frames){
     );
 }
 
+// Validates a replay array and makes it the current replay, with the same
+// enabled controls a just-finished generation would leave behind.
+function importReplayText(text){
+    const frames=JSON.parse(text);
+    if(!isValidReplayFrames(frames)){
+        throw new Error("expected a non-empty array of {x,y,angle,pack?} frames");
+    }
+    lastRunFrames=frames;
+    selectedGhost=null;
+
+    const replayBtn=document.getElementById("replayBtn");
+    if(replayBtn) replayBtn.disabled=false;
+    const scrub=document.getElementById("replayScrub");
+    if(scrub){
+        scrub.max=lastRunFrames.length-1;
+        scrub.value=0;
+        scrub.disabled=false;
+    }
+    return frames.length;
+}
+
 function loadReplayFromFile(event){
     const file=event.target.files[0];
     if(!file) return;
     const reader=new FileReader();
     reader.onload=function(e){
         try{
-            const frames=JSON.parse(e.target.result);
-            if(!isValidReplayFrames(frames)){
-                throw new Error("expected a non-empty array of {x,y,angle,pack?} frames");
-            }
-            lastRunFrames=frames;
-            selectedGhost=null;
-
-            const replayBtn=document.getElementById("replayBtn");
-            if(replayBtn) replayBtn.disabled=false;
-            const scrub=document.getElementById("replayScrub");
-            if(scrub){
-                scrub.max=lastRunFrames.length-1;
-                scrub.value=0;
-                scrub.disabled=false;
-            }
+            importReplayText(e.target.result);
         }catch(err){
             alert("Invalid replay file: "+err.message);
         }
@@ -785,6 +798,178 @@ function loadReplayFromFile(event){
     reader.readAsText(file);
     event.target.value="";
 }
+
+// --- Drag-and-drop import -----------------------------------------------------
+// The app writes three kinds of JSON and each has its own Import button. A file
+// dropped anywhere on the page is routed by what is inside it, not by its name
+// (people rename downloads), using the same validators the buttons use.
+
+// "checkpoint" | "brain" | "replay" | null, from the parsed JSON alone. This
+// only decides where a file goes; the importer it is routed to still validates
+// every field, so a file that is shaped right but broken still gets a precise
+// error from the right place.
+function classifyImportData(data){
+    if(Array.isArray(data)) return "replay";
+    if(!data || typeof data!=="object") return null;
+    if(data.type===CHECKPOINT_FILE_TYPE) return "checkpoint";
+    if(Array.isArray(data.levels)) return "brain";
+    return null;
+}
+
+const IMPORT_KIND_LABEL={checkpoint:"checkpoint",brain:"brain",replay:"replay"};
+
+// Imports a batch of {name,text} files. Checkpoints and the replay are applied
+// first because they don't need a reload; a brain is applied last, after a
+// confirm(), because writing it reloads the page. Returns a summary
+// {added:[], replay:null|frames, brain:"applied"|"declined"|null, errors:[]}
+// so the caller (and the tests) can see exactly what happened.
+function importDroppedTexts(files){
+    const result={added:[],replay:null,brain:null,errors:[]};
+    const brains=[];
+    let replayFile=null;
+
+    for(const file of files){
+        const fallback=file.name.replace(/\.json$/i,"");
+        let data;
+        try{
+            data=JSON.parse(file.text);
+        }catch(err){
+            result.errors.push(file.name+": not valid JSON");
+            continue;
+        }
+        const kind=classifyImportData(data);
+        if(kind==="checkpoint"){
+            try{
+                result.added.push(importCheckpointText(file.text,fallback));
+            }catch(err){
+                result.errors.push(file.name+": "+err.message);
+            }
+        }else if(kind==="replay"){
+            // One replay slot: if several are dropped, the last valid one wins
+            // and the others are reported rather than silently discarded.
+            if(replayFile) result.errors.push(replayFile.name+": skipped, only one replay can be loaded at a time");
+            replayFile=file;
+        }else if(kind==="brain"){
+            brains.push(file);
+        }else{
+            result.errors.push(file.name+": not a brain, replay or checkpoint file from this app");
+        }
+    }
+
+    if(replayFile){
+        try{
+            result.replay=importReplayText(replayFile.text);
+        }catch(err){
+            result.errors.push(replayFile.name+": "+err.message);
+        }
+    }
+
+    if(brains.length>1){
+        for(const b of brains) result.errors.push(b.name+": skipped, drop one brain file at a time");
+    }else if(brains.length===1){
+        const b=brains[0];
+        const lost=result.replay!==null ? " The replay you just dropped is not kept across the reload." : "";
+        if(confirm("Replace the saved brain with "+b.name+"? The page will reload."+lost)){
+            try{
+                importBrainText(b.text);
+                result.brain="applied";
+            }catch(err){
+                result.errors.push(b.name+": "+err.message);
+            }
+        }else{
+            result.brain="declined";
+        }
+    }
+    return result;
+}
+
+function describeImportResult(result){
+    const parts=[];
+    if(result.added.length===1) parts.push("Added preset \u201c"+result.added[0]+"\u201d");
+    else if(result.added.length>1) parts.push("Added "+result.added.length+" presets");
+    if(result.replay!==null) parts.push("Loaded replay ("+result.replay+" frames)");
+    if(result.brain==="declined") parts.push("Brain not changed");
+    return parts.join(" \u00b7 ");
+}
+
+let importToastTimer=null;
+function showImportToast(message,isError){
+    const toast=document.getElementById("importToast");
+    if(!toast || !message) return;
+    toast.textContent=message;
+    toast.classList.toggle("error",!!isError);
+    toast.classList.add("visible");
+    clearTimeout(importToastTimer);
+    importToastTimer=setTimeout(()=>toast.classList.remove("visible"),3500);
+}
+
+function readFileText(file){
+    return new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=e=>resolve({name:file.name,text:e.target.result});
+        reader.onerror=()=>reject(new Error(file.name+": could not be read"));
+        reader.readAsText(file);
+    });
+}
+
+async function handleDroppedFiles(fileList){
+    const files=Array.from(fileList || []);
+    if(files.length===0) return null;
+    const read=[];
+    const readErrors=[];
+    for(const f of files){
+        try{ read.push(await readFileText(f)); }
+        catch(err){ readErrors.push(err.message); }
+    }
+    const result=importDroppedTexts(read);
+    result.errors=readErrors.concat(result.errors);
+    if(result.brain==="applied"){
+        location.reload();
+        return result;
+    }
+    const summary=describeImportResult(result);
+    if(summary) showImportToast(summary,false);
+    if(result.errors.length>0){
+        alert("Some files were not imported:\n"+result.errors.join("\n"));
+    }
+    return result;
+}
+
+// dragenter/dragleave fire for every child element crossed, so a counter
+// rather than a boolean decides when the pointer has really left the window.
+let dragDepth=0;
+function isFileDrag(event){
+    const types=event.dataTransfer && event.dataTransfer.types;
+    return !!types && Array.from(types).includes("Files");
+}
+function setDropOverlay(visible){
+    const overlay=document.getElementById("dropOverlay");
+    if(overlay) overlay.classList.toggle("visible",visible);
+}
+window.addEventListener("dragenter",event=>{
+    if(!isFileDrag(event)) return;
+    event.preventDefault();
+    dragDepth++;
+    setDropOverlay(true);
+});
+window.addEventListener("dragover",event=>{
+    if(!isFileDrag(event)) return;
+    // Without this the browser navigates away to show the dropped file.
+    event.preventDefault();
+    event.dataTransfer.dropEffect="copy";
+});
+window.addEventListener("dragleave",event=>{
+    if(!isFileDrag(event)) return;
+    dragDepth=Math.max(0,dragDepth-1);
+    if(dragDepth===0) setDropOverlay(false);
+});
+window.addEventListener("drop",event=>{
+    if(!isFileDrag(event)) return;
+    event.preventDefault();
+    dragDepth=0;
+    setDropOverlay(false);
+    handleDroppedFiles(event.dataTransfer.files);
+});
 
 function generateCars(N){
     const cars=[];
