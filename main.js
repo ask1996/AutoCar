@@ -199,6 +199,79 @@ function downloadCustomPreset(name){
     URL.revokeObjectURL(url);
 }
 
+// --- Preset bundles -----------------------------------------------------------
+// Every custom preset in one file, so moving to another browser is one export
+// and one import instead of one per row. Its own type (not checkpoint v2) so an
+// older copy of the app rejects it by name instead of misreading it, and so the
+// single-checkpoint format stays exactly what it was. Each entry is a complete
+// v1 checkpoint object, which lets parseCheckpointFile() validate it unchanged.
+const BUNDLE_FILE_TYPE="self-driving-car/preset-bundle";
+const BUNDLE_FILE_VERSION=1;
+
+function buildPresetBundle(presets){
+    return {
+        type:BUNDLE_FILE_TYPE,
+        version:BUNDLE_FILE_VERSION,
+        presets:Object.keys(presets).map(name=>buildCheckpointFile(name,presets[name])),
+    };
+}
+
+function presetBundleFileName(date){
+    return "presets-"+(date || new Date()).toISOString().slice(0,10)+".json";
+}
+
+function downloadAllPresets(){
+    const presets=getCustomPresets();
+    if(Object.keys(presets).length===0) return;
+    const data=JSON.stringify(buildPresetBundle(presets),null,2);
+    const blob=new Blob([data],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download=presetBundleFileName();
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// Validates every entry on its own: one broken preset (hand-edited, or a brain
+// from a different network) is reported and skipped, the rest still import.
+// Valid entries are written in a single setCustomPresets() call, so storage
+// never holds half a bundle. Never overwrites; never applies.
+// Returns {added:[finalName...], errors:["#i name: reason"...]}; throws only
+// when the file itself isn't a usable bundle.
+function importPresetBundleData(data){
+    if(!data || typeof data!=="object" || data.type!==BUNDLE_FILE_TYPE){
+        throw new Error("not a preset bundle file");
+    }
+    if(data.version!==BUNDLE_FILE_VERSION){
+        throw new Error("unsupported preset bundle version "+data.version);
+    }
+    if(!Array.isArray(data.presets) || data.presets.length===0){
+        throw new Error("the bundle has no presets");
+    }
+
+    const reference=cars[0].brain;
+    const presets=getCustomPresets();
+    const result={added:[],errors:[]};
+    data.presets.forEach((entry,i)=>{
+        const label="#"+(i+1)+(entry && typeof entry.name==="string" && entry.name.trim() ?
+            " \u201c"+entry.name.trim().slice(0,MAX_PRESET_NAME_LENGTH)+"\u201d" : "");
+        try{
+            const {name,preset}=parseCheckpointFile(entry,"Imported",reference);
+            const finalName=uniquePresetName(name,presets);
+            presets[finalName]=preset;
+            result.added.push(finalName);
+        }catch(err){
+            result.errors.push(label+": "+err.message);
+        }
+    });
+    if(result.added.length>0){
+        setCustomPresets(presets);
+        renderCustomPresets();
+    }
+    return result;
+}
+
 function sliderRange(id,fallbackMin,fallbackMax){
     const el=document.getElementById(id);
     const min=el ? parseFloat(el.min) : NaN;
@@ -230,6 +303,9 @@ function parseCheckpointFile(data,fallbackName,reference){
     }
     if(!data || typeof data!=="object"){
         throw new Error("expected a JSON object");
+    }
+    if(data.type===BUNDLE_FILE_TYPE){
+        throw new Error("this is a preset bundle, not a single checkpoint");
     }
     if(data.type!==CHECKPOINT_FILE_TYPE){
         if(Array.isArray(data.levels)){
@@ -298,6 +374,15 @@ function loadCheckpointFromFile(event){
     const reader=new FileReader();
     reader.onload=function(e){
         try{
+            const data=JSON.parse(e.target.result);
+            if(classifyImportData(data)==="bundle"){
+                const result=importPresetBundleData(data);
+                if(result.added.length>0) showImportToast(describeBundleAdded(result.added),false);
+                if(result.errors.length>0){
+                    alert("Some presets in "+file.name+" were not imported:\n"+result.errors.join("\n"));
+                }
+                return;
+            }
             importCheckpointText(e.target.result,file.name.replace(/\.json$/i,""));
         }catch(err){
             alert("Invalid checkpoint file: "+err.message);
@@ -312,6 +397,8 @@ function renderCustomPresets(){
     if(!list) return;
     const presets=getCustomPresets();
     list.innerHTML="";
+    const exportAll=document.getElementById("exportAllPresetsBtn");
+    if(exportAll) exportAll.disabled=Object.keys(presets).length===0;
 
     for(const name in presets){
         const preset=presets[name];
@@ -717,6 +804,9 @@ function importBrainText(text){
     if(brain && brain.type===CHECKPOINT_FILE_TYPE){
         throw new Error("this is a checkpoint file. Use Import File under Presets instead");
     }
+    if(brain && brain.type===BUNDLE_FILE_TYPE){
+        throw new Error("this is a preset bundle. Use Import File under Presets instead");
+    }
     if(!isCompatibleBrain(brain,cars[0].brain)){
         throw new Error("the brain doesn't fit this network. Saved brain not changed");
     }
@@ -804,7 +894,7 @@ function loadReplayFromFile(event){
 // dropped anywhere on the page is routed by what is inside it, not by its name
 // (people rename downloads), using the same validators the buttons use.
 
-// "checkpoint" | "brain" | "replay" | null, from the parsed JSON alone. This
+// "checkpoint" | "bundle" | "brain" | "replay" | null, from the parsed JSON alone. This
 // only decides where a file goes; the importer it is routed to still validates
 // every field, so a file that is shaped right but broken still gets a precise
 // error from the right place.
@@ -812,11 +902,12 @@ function classifyImportData(data){
     if(Array.isArray(data)) return "replay";
     if(!data || typeof data!=="object") return null;
     if(data.type===CHECKPOINT_FILE_TYPE) return "checkpoint";
+    if(data.type===BUNDLE_FILE_TYPE) return "bundle";
     if(Array.isArray(data.levels)) return "brain";
     return null;
 }
 
-const IMPORT_KIND_LABEL={checkpoint:"checkpoint",brain:"brain",replay:"replay"};
+const IMPORT_KIND_LABEL={checkpoint:"checkpoint",bundle:"preset bundle",brain:"brain",replay:"replay"};
 
 // Imports a batch of {name,text} files. Checkpoints and the replay are applied
 // first because they don't need a reload; a brain is applied last, after a
@@ -844,6 +935,14 @@ function importDroppedTexts(files){
             }catch(err){
                 result.errors.push(file.name+": "+err.message);
             }
+        }else if(kind==="bundle"){
+            try{
+                const bundle=importPresetBundleData(data);
+                result.added.push(...bundle.added);
+                for(const e of bundle.errors) result.errors.push(file.name+" "+e);
+            }catch(err){
+                result.errors.push(file.name+": "+err.message);
+            }
         }else if(kind==="replay"){
             // One replay slot: if several are dropped, the last valid one wins
             // and the others are reported rather than silently discarded.
@@ -852,7 +951,7 @@ function importDroppedTexts(files){
         }else if(kind==="brain"){
             brains.push(file);
         }else{
-            result.errors.push(file.name+": not a brain, replay or checkpoint file from this app");
+            result.errors.push(file.name+": not a brain, replay, checkpoint or preset bundle file from this app");
         }
     }
 
@@ -883,10 +982,14 @@ function importDroppedTexts(files){
     return result;
 }
 
+function describeBundleAdded(added){
+    if(added.length===1) return "Added preset \u201c"+added[0]+"\u201d";
+    return added.length>1 ? "Added "+added.length+" presets" : "";
+}
+
 function describeImportResult(result){
     const parts=[];
-    if(result.added.length===1) parts.push("Added preset \u201c"+result.added[0]+"\u201d");
-    else if(result.added.length>1) parts.push("Added "+result.added.length+" presets");
+    if(result.added.length>0) parts.push(describeBundleAdded(result.added));
     if(result.replay!==null) parts.push("Loaded replay ("+result.replay+" frames)");
     if(result.brain==="declined") parts.push("Brain not changed");
     return parts.join(" \u00b7 ");
