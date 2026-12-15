@@ -538,7 +538,7 @@ function restartSim(brains){
     }
     // Traffic keeps driving forward, so without a reset every generation
     // after the first started further and further behind it.
-    traffic=buildClassicTraffic();
+    traffic=buildTraffic();
     bestCar=cars[0];
     generationEnded=false;
     generationFrame=0;
@@ -567,7 +567,39 @@ function buildClassicTraffic(){
         ([lane,y])=>new Car(road.getLaneCenter(lane),y,CAR_WIDTH,CAR_HEIGHT,"Dummy",2)
     );
 }
-let traffic=buildClassicTraffic();
+function getCourse(){
+    const el=document.getElementById("course");
+    return el && el.value==="endless" ? "endless" : "classic";
+}
+
+function getCourseSeed(){
+    const el=document.getElementById("courseSeed");
+    const seed=el ? el.value.trim() : "";
+    return seed || "1";
+}
+
+// Generator for the endless course, or null on the classic course.
+let trafficGenerator=null;
+
+// Fresh traffic for a new generation. Every generation on the endless
+// course gets the same road for the same seed, so generations are compared
+// fairly; change the seed for a new road.
+function buildTraffic(){
+    if(getCourse()==="endless"){
+        trafficGenerator=new TrafficGenerator({
+            road,
+            rng:createRng(getCourseSeed()),
+            firstRowY:START_Y-200,
+            carWidth:CAR_WIDTH,
+            carHeight:CAR_HEIGHT,
+        });
+        return trafficGenerator.update(START_Y);
+    }
+    trafficGenerator=null;
+    return buildClassicTraffic();
+}
+
+let traffic=buildTraffic();
 
 const genStats=new GenerationStats();
 let generationEnded=false;
@@ -1289,6 +1321,14 @@ function drawHUD(time){
 // One tick of training: move every car, pick the leader, record the frame
 // and end the generation once every car has crashed.
 function stepSimulation(){
+    if(trafficGenerator){
+        // Keep traffic ahead of the leader and drop rows nobody can reach.
+        let rearY=bestCar.y;
+        for(const car of cars){
+            if(!car.damaged && car.y>rearY) rearY=car.y;
+        }
+        traffic=trafficGenerator.update(bestCar.y,rearY);
+    }
     for(let i=0;i<traffic.length;i++){
         traffic[i].update(road.borders,[]);
     }
