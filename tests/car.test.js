@@ -186,3 +186,23 @@ test("a new car has an outline before its first update", () => {
     assert.equal(car.polygon.length, 4);
     assert.ok(car.bounds.minX < 10 && car.bounds.maxX > 10);
 });
+
+test("retire takes a car out and records why", () => {
+    const car = new Car(0, 0, 30, 50, "Dummy", 3);
+    car.retire("timeout");
+    assert.equal(car.damaged, true);
+    assert.equal(car.retiredBy, "timeout");
+    assert.equal(car.stalled, false);
+    const y = car.y;
+    run(car, 10);
+    assert.equal(car.y, y, "retired cars stop");
+});
+
+test("stalled cars are retired with reason stalled", () => {
+    const car = new Car(0, 0, 30, 50, "Dummy", 3);
+    car.controls.forward = false;
+    run(car, 5);
+    car.checkStall(5);
+    assert.equal(car.retiredBy, "stalled");
+    assert.equal(car.stalled, true);
+});
