@@ -151,3 +151,22 @@ test("a steady course is unchanged by the ramp support", () => {
     assert.deepEqual(layout({}), layout({ rampDistance: 0 }));
     assert.throws(() => make("x", { rampDistance: -1 }), /rampDistance/);
 });
+
+test("seedFor keeps the base seed unless rotation is on", () => {
+    assert.equal(TrafficGenerator.seedFor("hwy", 7, false), "hwy");
+    assert.equal(TrafficGenerator.seedFor("hwy", 7, true), "hwy#7");
+    assert.equal(TrafficGenerator.seedFor("  ", 3, true), "1#3", "blank seed falls back to 1");
+    assert.equal(TrafficGenerator.seedFor(42, 1, true), "42#1");
+});
+
+test("rotated seeds build different roads per generation, reproducibly", () => {
+    const layout = seed => {
+        const gen = new TrafficGenerator({ road, rng: ctx.createRng(seed) });
+        gen.update(-3000);
+        return gen.cars.map(c => [c.lane, Math.round(c.y)]);
+    };
+    const g1 = layout(TrafficGenerator.seedFor("hwy", 1, true));
+    const g2 = layout(TrafficGenerator.seedFor("hwy", 2, true));
+    assert.notDeepEqual(g1, g2);
+    assert.deepEqual(g1, layout(TrafficGenerator.seedFor("hwy", 1, true)));
+});

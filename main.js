@@ -589,6 +589,11 @@ function getCourse(){
     return el && el.value==="endless" ? "endless" : "classic";
 }
 
+function isCourseRotated(){
+    const el=document.getElementById("courseRotate");
+    return !!(el && el.checked);
+}
+
 function isCourseRamped(){
     const el=document.getElementById("courseRamp");
     return !!(el && el.checked);
@@ -610,7 +615,9 @@ function buildTraffic(){
     if(getCourse()==="endless"){
         trafficGenerator=new TrafficGenerator({
             road,
-            rng:createRng(getCourseSeed()),
+            rng:createRng(TrafficGenerator.seedFor(
+                getCourseSeed(),genStats.generation+1,isCourseRotated()
+            )),
             firstRowY:START_Y-200,
             carWidth:CAR_WIDTH,
             carHeight:CAR_HEIGHT,
@@ -622,9 +629,11 @@ function buildTraffic(){
     return buildClassicTraffic();
 }
 
+// Declared before the traffic: buildTraffic reads the generation number
+// (for per-generation roads) while the page is still loading.
+const genStats=new GenerationStats();
 let traffic=buildTraffic();
 
-const genStats=new GenerationStats();
 let generationEnded=false;
 
 let currentRunFrames=[];

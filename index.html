@@ -62,6 +62,9 @@
                 <label title="Endless course only: traffic gets denser and rows come closer together over the first 8000px">
                     <input type="checkbox" id="courseRamp" onchange="restartSim()"/> Ramp
                 </label>
+                <label title="Endless course only: every generation drives a different road derived from the seed, so brains cannot just memorise one road">
+                    <input type="checkbox" id="courseRotate" onchange="restartSim()"/> New road each gen
+                </label>
             </div>
             <div id="evolveControl">
                 <label title="When every car has crashed, breed the next generation from the best cars and restart automatically. The best brain ever seen is saved whenever it improves">

@@ -78,6 +78,14 @@ class TrafficGenerator{
         return Math.max(0,Math.min(1,along));
     }
 
+    // Seed for the road of a given generation. Without rotation every
+    // generation drives the base seed's road; with it, generation N drives
+    // "<base>#N", a different but still reproducible road each time.
+    static seedFor(baseSeed,generation,rotate){
+        const base=String(baseSeed).trim() || "1";
+        return rotate ? base+"#"+generation : base;
+    }
+
     nextRowY(){
         return this.lastRowCar
             ? this.lastRowCar.y-this.nextGap
