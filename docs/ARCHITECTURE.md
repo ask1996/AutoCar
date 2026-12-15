@@ -57,7 +57,20 @@ reached. `Genetics.nextGeneration` then:
    (each gene from either parent), then `NeuralNetwork.mutate`.
 
 The best brain is written to `localStorage.bestBrain` only when its
-fitness beats `localStorage.bestDistance`.
+fitness beats `localStorage.bestDistance`. The top three of each
+generation are also offered to the `HallOfFame`, and one hall-of-fame brain
+replaces the last bred child of every new generation. With adaptive
+mutation on, `Genetics.adaptiveMutationRate` raises the rate while
+`Genetics.stagnation(history)` shows no new best.
+
+## Replays
+
+Each simulation step of a generation appends a frame:
+`{ x, y, angle, pack, traffic }`. `pack` holds `[x, y, angle, crashed]`
+for up to N trailing cars, and `traffic` holds `[x, y]` for every traffic
+car within 1000px of the leader, so playback shows the road as it was.
+Frames exported before `traffic` existed are drawn with the current
+traffic instead.
 
 ## Persistence (`localStorage`)
 
@@ -67,6 +80,7 @@ fitness beats `localStorage.bestDistance`.
 | `bestDistance` | Distance of the saved brain, in px | Save, auto-evolve |
 | `genStats` | Last 30 generations: `gen`, `distance`, `mean`, `median`, `outcomes` | `GenerationStats` |
 | `customPresets` | Named presets and checkpoints | Preset UI, imports |
+| `hallOfFame` | Up to 5 `{ fitness, brain }`, fittest first | Auto-evolve |
 
 Reads go through `readStoredJSON` (or a `try` in `GenerationStats`), so a
 corrupted value falls back to a default instead of breaking the page.

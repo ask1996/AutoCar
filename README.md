@@ -63,7 +63,11 @@ No build step or dependencies. Open `index.html` in a browser.
   uniform crossover and then mutated. With **Adaptive mut.** ticked, the mutation
   rate rises while the best distance has not improved for three
   generations. Each generation's stats also record the population's
-  diversity, and **Export Stats** downloads the history as CSV. The **Population** and **Mutation**
+  diversity, and **Export Stats** downloads the history as CSV.
+  Auto-evolve also keeps a **hall of fame** of the five best brains ever
+  seen (shown as `HoF n` under the best distance) and puts one of them back
+  into every new generation, so good solutions from long ago keep
+  competing. The **Population** and **Mutation**
   sliders, and the Explore / Balanced / Exploit presets, tune both modes.
 - **Generation lifecycle**: a generation ends when every car is out. A car
   is out when it crashes, when it makes no forward progress for 300 steps
@@ -78,7 +82,9 @@ No build step or dependencies. Open `index.html` in a browser.
   same road for every generation; a new seed tests whether a brain
   generalises or only memorised its course. With **Ramp** ticked the endless
   course starts easy and, over its first 8000px, rows block more lanes and
-  come closer together.
+  come closer together. **New road each gen** gives generation N the road
+  for seed `<seed>#N`, so brains are trained on many roads instead of
+  memorising one.
 - **Speed**: the Speed selector (or `+` / `-`) runs up to 16 simulation
   steps per drawn frame. Everything except drawing runs per step, so
   results match 1×.
