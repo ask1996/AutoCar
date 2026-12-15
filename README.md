@@ -53,16 +53,43 @@ No build step or dependencies. Open `index.html` in a browser.
   The 5 inputs are the sensor readings; the 4 outputs are forward, left,
   right and reverse. A neuron fires (1) when its weighted input sum is above
   its bias, otherwise it outputs 0.
-- **Evolution** (`main.js`): every generation spawns N cars from the saved
-  brain. `NeuralNetwork.mutate(brain, rate)` moves each weight and bias
-  towards a random value by the mutation rate. The **Population** and
-  **Mutation** sliders, and the Explore / Balanced / Exploit presets, tune
-  this trade-off.
+- **Evolution** (`main.js`, `genetics.js`): by default every generation
+  spawns N cars from the saved brain, mutated by
+  `NeuralNetwork.mutate(brain, rate)`. With **Auto-evolve** on, the end of a
+  generation instead ranks every car by the furthest distance it reached,
+  saves the best brain if it is a new record, and breeds the next
+  generation: the top 5% are copied unchanged (elitism), and every other
+  car is a child of two parents chosen by tournament selection, combined by
+  uniform crossover and then mutated. The **Population** and **Mutation**
+  sliders, and the Explore / Balanced / Exploit presets, tune both modes.
+- **Generation lifecycle**: a generation ends when every car is out. A car
+  is out when it crashes, when it makes no forward progress for 300 steps
+  (stalled), or when the generation reaches its 3600-step (one minute)
+  time limit. Out cars stop moving, sensing and thinking. Each generation
+  records the best, mean and median distance and how many cars crashed,
+  stalled or timed out.
+- **Courses** (`traffic.js`): **Classic** is a fixed layout of 13 traffic
+  cars. **Endless** generates rows of traffic ahead of the leader from the
+  seed box: each row blocks 1 or 2 of the 3 lanes, so it can always be
+  passed, and rows behind every car are removed. The same seed gives the
+  same road for every generation; a new seed tests whether a brain
+  generalises or only memorised its course.
+- **Speed**: the Speed selector (or `+` / `-`) runs up to 16 simulation
+  steps per drawn frame. Everything except drawing runs per step, so
+  results match 1×.
+- **Reproducibility** (`random.js`): networks, mutation, the genetic
+  operators and the endless course all take an injectable `rng`;
+  `createRng(seed)` makes any of them repeatable.
 - **Physics and collisions** (`car.js`, `utils.js`): cars accelerate, brake,
   and steer with friction. A car is damaged when its polygon intersects a
-  road border or another car.
+  road border or another car. Each car keeps an axis-aligned bounding box,
+  and collision and sensor checks skip anything whose box is out of reach
+  before doing the exact segment tests.
 
 ## Project layout
+
+For how a simulation step and a generation flow through these files, see
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 | File | Purpose |
 | --- | --- |
@@ -74,8 +101,11 @@ No build step or dependencies. Open `index.html` in a browser.
 | `road.js` | Lanes and road borders |
 | `controls.js` | Keyboard and dummy-traffic controls |
 | `visualizer.js` | Draws the live network on the right-hand canvas |
-| `stats.js` | Per-generation stats chart |
-| `utils.js` | Math helpers: `lerp`, segment and polygon intersection |
+| `stats.js` | Per-generation stats, summaries and chart |
+| `utils.js` | Math helpers: `lerp`, segment and polygon intersection, bounding boxes |
+| `random.js` | Seeded random numbers: `createRng`, `randomInt`, `shuffled` |
+| `genetics.js` | Fitness, ranking, tournament selection, crossover, next generation |
+| `traffic.js` | Endless procedural traffic generator |
 
 ## Tests
 
