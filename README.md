@@ -66,6 +66,9 @@ needed:
 npm test
 ```
 
+GitHub Actions runs the same tests on Node 18, 20 and 22 for every push to
+`main` and every pull request (`.github/workflows/test.yml`).
+
 ## Checkpoint files
 
 Every custom preset row has a ⤓ button that downloads it as `checkpoint-<name>.json`: the population and mutation sliders, plus the brain, generation and distance if the preset is a checkpoint. **Import File** under Presets adds such a file to the list on another browser or machine. Importing never applies the checkpoint and never overwrites an existing one; a name that is already taken gets a ` (2)` suffix.
