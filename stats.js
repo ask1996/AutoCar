@@ -1,6 +1,8 @@
 class GenerationStats {
     // Generations kept in localStorage and shown as bars in the chart.
     static MAX_HISTORY = 30;
+    // Generations averaged by the chart's trend line.
+    static TREND_WINDOW = 5;
 
     constructor() {
         this.history = GenerationStats.#loadHistory();
@@ -47,6 +49,20 @@ class GenerationStats {
             else if (car.damaged) outcomes.crashed++;
         }
         return outcomes;
+    }
+
+    // Trailing moving average: element i is the mean of values[i-window+1..i]
+    // (fewer at the start). Same length as the input.
+    static movingAverage(values, window) {
+        if (!(window >= 1)) throw new Error("window must be at least 1");
+        const out = [];
+        let sum = 0;
+        for (let i = 0; i < values.length; i++) {
+            sum += values[i];
+            if (i >= window) sum -= values[i - window];
+            out.push(sum / Math.min(i + 1, window));
+        }
+        return out;
     }
 
     // History as CSV, one row per generation. Fields an entry does not have
@@ -122,7 +138,7 @@ class GenerationStats {
         ctx.fillStyle = "#aaa";
         ctx.font = "11px monospace";
         ctx.textAlign = "left";
-        ctx.fillText("Best per gen (tick = mean)", padding, top + 14);
+        ctx.fillText("Best / mean / trend", padding, top + 14);
 
         const maxDist = this.history.length > 0
             ? Math.max(...this.history.map(h => h.distance), 1)
@@ -145,6 +161,9 @@ class GenerationStats {
         const barAreaH = chartH - 34;
         const visible = this.history.slice(-GenerationStats.MAX_HISTORY);
         const barW = Math.max(4, Math.floor((chartW - padding * 2) / visible.length) - 2);
+
+        const barX = i => padding + i * (barW + 2) + barW / 2;
+        const valueY = v => barAreaTop + barAreaH - (v / maxDist) * barAreaH;
 
         visible.forEach((entry, i) => {
             const barH = Math.max(1, (entry.distance / maxDist) * barAreaH);
@@ -174,5 +193,20 @@ class GenerationStats {
                 ctx.fillText(entry.gen, x + barW / 2, barAreaTop + barAreaH + 11);
             }
         });
+
+        // Orange trend line: moving average of the best distance.
+        if (visible.length >= 2) {
+            const trend = GenerationStats.movingAverage(
+                visible.map(e => e.distance), GenerationStats.TREND_WINDOW
+            );
+            ctx.strokeStyle = "#ffab40";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            trend.forEach((v, i) => {
+                if (i === 0) ctx.moveTo(barX(i), valueY(v));
+                else ctx.lineTo(barX(i), valueY(v));
+            });
+            ctx.stroke();
+        }
     }
 }

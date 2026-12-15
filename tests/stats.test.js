@@ -161,3 +161,27 @@ test("toCSV of an empty history is just the header", () => {
     const GenerationStats = loadStats(memoryStorage());
     assert.equal(GenerationStats.toCSV([]), "gen,best,mean,median,crashed,stalled,timeout,diversity\n");
 });
+
+test("movingAverage averages a trailing window", () => {
+    const GenerationStats = loadStats(memoryStorage());
+    assert.deepEqual(Array.from(GenerationStats.movingAverage([2, 4, 6, 8, 10], 3)), [2, 3, 4, 6, 8]);
+    assert.deepEqual(Array.from(GenerationStats.movingAverage([5, 7], 1)), [5, 7]);
+    assert.deepEqual(Array.from(GenerationStats.movingAverage([], 5)), []);
+    assert.throws(() => GenerationStats.movingAverage([1], 0), /at least 1/);
+});
+
+test("the chart draws a trend line once there are two generations", () => {
+    const storage = memoryStorage({
+        genStats: JSON.stringify([{ gen: 1, distance: 100 }, { gen: 2, distance: 200 }, { gen: 3, distance: 300 }]),
+    });
+    const stats = new (loadStats(storage))();
+    const calls = [];
+    const ctx = new Proxy({ canvas: { width: 300, height: 600 } }, {
+        get: (target, prop) => (prop in target ? target[prop] : (...args) => calls.push([prop, args])),
+        set: (target, prop, value) => { target[prop] = value; return true; },
+    });
+    stats.draw(ctx);
+    assert.equal(calls.filter(([n]) => n === "moveTo").length, 1);
+    assert.equal(calls.filter(([n]) => n === "lineTo").length, 2);
+    assert.equal(calls.filter(([n]) => n === "stroke").length, 1);
+});
