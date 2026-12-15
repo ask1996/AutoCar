@@ -55,26 +55,12 @@ class Visualizer{
         const nodeRadius=18;
         for(let i=0;i<inputs.length;i++){
             const x=Visualizer.#getNodeX(inputs,i,left,right);
-            ctx.beginPath();
-            ctx.arc(x,bottom,nodeRadius,0,Math.PI*2);
-            ctx.fillStyle="black";
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(x,bottom,nodeRadius*0.6,0,Math.PI*2);
-            ctx.fillStyle=getRGBA(inputs[i]);
-            ctx.fill();
+            Visualizer.#drawNode(ctx,x,bottom,nodeRadius,inputs[i]);
         }
-        
+
         for(let i=0;i<outputs.length;i++){
             const x=Visualizer.#getNodeX(outputs,i,left,right);
-            ctx.beginPath();
-            ctx.arc(x,top,nodeRadius,0,Math.PI*2);
-            ctx.fillStyle="black";
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(x,top,nodeRadius*0.6,0,Math.PI*2);
-            ctx.fillStyle=getRGBA(outputs[i]);
-            ctx.fill();
+            Visualizer.#drawNode(ctx,x,top,nodeRadius,outputs[i]);
 
             ctx.beginPath();
             ctx.lineWidth=2;
@@ -96,6 +82,18 @@ class Visualizer{
                 ctx.strokeText(outputLabels[i],x,top+nodeRadius*0.1);
             }
         }
+    }
+
+    // A neuron: black ring with an inner disc coloured by its activation.
+    static #drawNode(ctx,x,y,radius,value){
+        ctx.beginPath();
+        ctx.arc(x,y,radius,0,Math.PI*2);
+        ctx.fillStyle="black";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x,y,radius*0.6,0,Math.PI*2);
+        ctx.fillStyle=getRGBA(value);
+        ctx.fill();
     }
 
     static #getNodeX(nodes,index,left,right){
