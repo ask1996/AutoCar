@@ -804,7 +804,8 @@ function stepReplay(delta){
     updateScrubBar();
 }
 
-// S = Save, R = Restart, P = pause training. Ignored while typing in a field or with a
+// S = Save, R = Restart, P = pause training, Space = pause the replay.
+// Ignored while typing in a field or with a
 // modifier held, so Ctrl+S / Ctrl+R keep their browser meaning.
 document.addEventListener("keydown",(event)=>{
     if(event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
@@ -820,6 +821,9 @@ document.addEventListener("keydown",(event)=>{
     }else if(key==="p"){
         event.preventDefault();
         toggleTrainingPause();
+    }else if(key===" " && replaying){
+        event.preventDefault();
+        toggleReplayPause();
     }
 });
 
