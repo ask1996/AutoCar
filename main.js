@@ -499,21 +499,19 @@ function restartSim(){
     selectedGhost=null;
 }
 
-const traffic=[
-    new Car(road.getLaneCenter(1),-100,30,50,"Dummy",2),
-    new Car(road.getLaneCenter(0),-300,30,50,"Dummy",2),
-    new Car(road.getLaneCenter(2),-300,30,50,"Dummy",2),
-    new Car(road.getLaneCenter(0),-500,30,50,"Dummy",2),
-    new Car(road.getLaneCenter(1),-500,30,50,"Dummy",2),
-    new Car(road.getLaneCenter(2),-700,30,50,"Dummy",2),
-    new Car(road.getLaneCenter(0),-700,30,50,"Dummy",2),
-    new Car(road.getLaneCenter(1),-900,30,50,"Dummy",2),
-    new Car(road.getLaneCenter(2),-900,30,50,"Dummy",2),
-    new Car(road.getLaneCenter(2),-1100,30,50,"Dummy",2),
-    new Car(road.getLaneCenter(1),-1100,30,50,"Dummy",2),
-    new Car(road.getLaneCenter(2),-1300,30,50,"Dummy",2),
-    new Car(road.getLaneCenter(0),-1300,30,50,"Dummy",2),
+// [lane, y] of each traffic car. They all drive straight ahead at speed 2.
+const TRAFFIC_LAYOUT=[
+    [1,-100],
+    [0,-300],[2,-300],
+    [0,-500],[1,-500],
+    [2,-700],[0,-700],
+    [1,-900],[2,-900],
+    [2,-1100],[1,-1100],
+    [2,-1300],[0,-1300],
 ];
+const traffic=TRAFFIC_LAYOUT.map(
+    ([lane,y])=>new Car(road.getLaneCenter(lane),y,30,50,"Dummy",2)
+);
 
 const genStats=new GenerationStats();
 let generationEnded=false;
