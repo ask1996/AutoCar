@@ -10,6 +10,24 @@ networkCanvas.width=300;
 const carCtx=carCanvas.getContext("2d");
 const networkCtx=networkCanvas.getContext("2d");
 const road=new Road(carCanvas.width/2,carCanvas.width*0.9);
+// Resizing a canvas reallocates its bitmap and resets every context
+// setting, so only do it when the window size actually changes; each frame
+// just clears the pixels.
+function resizeCanvases(){
+    carCanvas.height=window.innerHeight;
+    networkCanvas.height=window.innerHeight;
+}
+
+function clearCanvases(){
+    carCtx.setTransform(1,0,0,1,0,0);
+    carCtx.clearRect(0,0,carCanvas.width,carCanvas.height);
+    networkCtx.setTransform(1,0,0,1,0,0);
+    networkCtx.clearRect(0,0,networkCanvas.width,networkCanvas.height);
+}
+
+resizeCanvases();
+window.addEventListener("resize",resizeCanvases);
+
 let cars=generateCars(getPopulationSize());
 let bestCar=cars[0];
 applyBrain(cars);
@@ -620,8 +638,7 @@ function updateScrubBar(){
 }
 
 function renderReplayFrame(frame){
-    carCanvas.height=window.innerHeight;
-    networkCanvas.height=window.innerHeight;
+    clearCanvases();
 
     carCtx.save();
     carCtx.translate(0,-frame.y+carCanvas.height*0.7);
@@ -1201,8 +1218,7 @@ function animate(time){
         }
     }
 
-    carCanvas.height=window.innerHeight;
-    networkCanvas.height=window.innerHeight;
+    clearCanvases();
 
     carCtx.save();
     carCtx.translate(0,-bestCar.y+carCanvas.height*0.7);
