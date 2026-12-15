@@ -1,4 +1,6 @@
 class Car {
+    // Minimum forward movement in px that counts as progress.
+    static PROGRESS_EPSILON=0.5;
 
     constructor(x, y, width, height,controlType,maxSpeed=3) {
         this.x = x;
@@ -15,6 +17,12 @@ class Car {
 
         this.damaged=false;
 
+        // Stall detection: the furthest point reached (smallest y) and how
+        // many frames have passed since the car last beat it.
+        this.bestY=y;
+        this.framesSinceProgress=0;
+        this.stalled=false;
+
         this.useBrain=controlType=="AI";
 
         if(controlType!=="Dummy"){
@@ -29,6 +37,7 @@ class Car {
     update(roadBorders,traffic) {
         if(!this.damaged){
             this.#move();
+            this.#trackProgress();
             this.polygon=this.#createPolygon();
             this.damaged=this.#assessDamage(roadBorders,traffic);
         }
@@ -45,6 +54,28 @@ class Car {
                 this.controls.reverse=outputs[3];
             }
         }
+    }
+
+    // Progress means reaching further up the road than ever before, so a
+    // car that parks, reverses or drives in circles stops making progress.
+    #trackProgress(){
+        if(this.y<this.bestY-Car.PROGRESS_EPSILON){
+            this.bestY=this.y;
+            this.framesSinceProgress=0;
+        }else{
+            this.framesSinceProgress++;
+        }
+    }
+
+    // Retires a car that has not made progress for `limit` frames by
+    // marking it damaged (and stalled, so callers can tell why). Without
+    // this a brain that never drives forward never crashes, and the
+    // generation never ends. Returns true if the car was retired now.
+    checkStall(limit){
+        if(this.damaged || this.framesSinceProgress<limit) return false;
+        this.damaged=true;
+        this.stalled=true;
+        return true;
     }
 
     #assessDamage(roadBorders,traffic){

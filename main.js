@@ -7,6 +7,10 @@ const START_Y=100;
 const CAR_WIDTH=30;
 const CAR_HEIGHT=50;
 
+// AI cars that make no forward progress for this many frames (about five
+// seconds at 60 fps) are retired so the generation can end.
+const STALL_FRAMES=300;
+
 const carCanvas=document.getElementById("carCanvas");
 carCanvas.width=200;
 const networkCanvas=document.getElementById("networkCanvas");
@@ -1203,6 +1207,7 @@ function stepSimulation(){
     }
     for(let i=0;i<cars.length;i++){
         cars[i].update(road.borders,traffic);
+        cars[i].checkStall(STALL_FRAMES);
     }
 
     // Furthest car = smallest y (the road scrolls upwards).
