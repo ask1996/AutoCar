@@ -1,4 +1,7 @@
 class GenerationStats {
+    // Generations kept in localStorage and shown as bars in the chart.
+    static MAX_HISTORY = 30;
+
     constructor() {
         this.history = GenerationStats.#loadHistory();
         this.generation = this.history.length;
@@ -29,7 +32,9 @@ class GenerationStats {
             gen: this.generation,
             distance: Math.round(this.sessionBest)
         });
-        if (this.history.length > 30) this.history.shift();
+        while (this.history.length > GenerationStats.MAX_HISTORY) {
+            this.history.shift();
+        }
         localStorage.setItem("genStats", JSON.stringify(this.history));
     }
 
@@ -75,8 +80,7 @@ class GenerationStats {
 
         const barAreaTop = top + 22;
         const barAreaH = chartH - 34;
-        const maxBars = 30;
-        const visible = this.history.slice(-maxBars);
+        const visible = this.history.slice(-GenerationStats.MAX_HISTORY);
         const barW = Math.max(4, Math.floor((chartW - padding * 2) / visible.length) - 2);
 
         visible.forEach((entry, i) => {
