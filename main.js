@@ -15,6 +15,11 @@ const STALL_FRAMES=300;
 // auto-evolve (at least one car).
 const ELITE_FRACTION=0.05;
 
+// A generation ends after this many frames (one minute at 60 fps) even if
+// cars are still driving. Without it a car that gets past all the traffic,
+// or survives an endless course, would keep the generation going forever.
+const MAX_GENERATION_FRAMES=3600;
+
 const carCanvas=document.getElementById("carCanvas");
 carCanvas.width=200;
 const networkCanvas=document.getElementById("networkCanvas");
@@ -536,6 +541,7 @@ function restartSim(brains){
     traffic=buildClassicTraffic();
     bestCar=cars[0];
     generationEnded=false;
+    generationFrame=0;
     trainingPaused=false;
     genStats._recorded=false;
     genStats.sessionBest=0;
@@ -577,6 +583,9 @@ let replayIndex=0;
 let selectedGhost=null;
 // P freezes the live simulation (not the replay, which has its own pause).
 let trainingPaused=false;
+
+// Simulation steps since the current generation started.
+let generationFrame=0;
 
 function polygonAt(x,y,angle,width,height){
     const points=[];
@@ -1248,6 +1257,9 @@ function drawHUD(time){
     carCtx.font="bold 12px monospace";
     carCtx.fillStyle="#00e676";
     carCtx.fillText("Gen "+gen,12,22);
+    const secondsLeft=Math.ceil((MAX_GENERATION_FRAMES-generationFrame)/60);
+    carCtx.fillStyle=secondsLeft<=10?"#ff8a65":"#aaa";
+    carCtx.fillText(Math.max(0,secondsLeft)+"s",72,22);
     if(trainingPaused){
         carCtx.fillStyle="#ffd54f";
         carCtx.fillText("PAUSED (P)",110,22);
@@ -1296,6 +1308,15 @@ function stepSimulation(){
             x:bestCar.x,y:bestCar.y,angle:bestCar.angle,
             pack:capturePack(cars,bestCar,getReplayPackSize())
         });
+    }
+
+    if(!generationEnded){
+        generationFrame++;
+        if(generationFrame>=MAX_GENERATION_FRAMES){
+            cars.forEach(car=>{
+                if(!car.damaged) car.retire("timeout");
+            });
+        }
     }
 
     if(!generationEnded && cars.every(c=>c.damaged)){

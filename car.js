@@ -22,6 +22,7 @@ class Car {
         this.bestY=y;
         this.framesSinceProgress=0;
         this.stalled=false;
+        this.retiredBy=null;
 
         this.useBrain=controlType=="AI";
 
@@ -80,9 +81,16 @@ class Car {
     // generation never ends. Returns true if the car was retired now.
     checkStall(limit){
         if(this.damaged || this.framesSinceProgress<limit) return false;
-        this.damaged=true;
-        this.stalled=true;
+        this.retire("stalled");
         return true;
+    }
+
+    // Takes a car out of the generation without a crash. `reason` is kept
+    // in retiredBy ("stalled", "timeout") so stats and tests can tell why.
+    retire(reason){
+        this.damaged=true;
+        this.retiredBy=reason;
+        this.stalled=reason==="stalled";
     }
 
     #assessDamage(roadBorders,traffic){
