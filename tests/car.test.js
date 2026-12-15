@@ -161,3 +161,22 @@ test("crashed cars are not reported as stalled", () => {
     assert.equal(car.checkStall(10), false);
     assert.equal(car.stalled, false);
 });
+
+test("cars keep an up-to-date bounding box", () => {
+    const car = new Car(0, 0, 30, 50, "Dummy", 3);
+    run(car, 10);
+    const b = car.bounds;
+    for (const p of car.polygon) {
+        assert.ok(p.x >= b.minX && p.x <= b.maxX && p.y >= b.minY && p.y <= b.maxY);
+    }
+});
+
+test("collisions with traffic are still detected with the bounding-box check", () => {
+    const car = new Car(0, 0, 30, 50, "Dummy", 3);
+    const blocker = new Car(0, -60, 30, 50, "Dummy", 0);
+    blocker.controls.forward = false;
+    blocker.update(farBorders, []);
+    run(car, 60, farBorders, [blocker]);
+    assert.equal(car.damaged, true);
+    assert.equal(car.stalled, false);
+});

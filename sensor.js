@@ -11,16 +11,32 @@ class Sensor{
 
     update(roadBorders,traffic){
         this.#castRays();
+        const nearby=this.#nearbyTraffic(traffic);
         this.readings=[];
         for(let i=0;i<this.rays.length;i++){
             this.readings.push(
                 this.#getReading(
                     this.rays[i],
                     roadBorders,
-                    traffic
+                    nearby
                 )
             );
         }
+    }
+
+    // Traffic that any ray could possibly reach: every ray stays inside a
+    // square of half-size rayLength around the car, so cars whose bounding
+    // box misses that square are skipped before the per-edge tests.
+    #nearbyTraffic(traffic){
+        const reach={
+            minX:this.car.x-this.rayLength,
+            maxX:this.car.x+this.rayLength,
+            minY:this.car.y-this.rayLength,
+            maxY:this.car.y+this.rayLength,
+        };
+        return traffic.filter(t=>
+            boundsOverlap(reach,t.bounds || polygonBounds(t.polygon))
+        );
     }
 
     #getReading(ray,roadBorders,traffic){
