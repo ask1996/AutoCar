@@ -11,6 +11,10 @@ const CAR_HEIGHT=50;
 // seconds at 60 fps) are retired so the generation can end.
 const STALL_FRAMES=300;
 
+// Share of each generation copied unchanged into the next one by
+// auto-evolve (at least one car).
+const ELITE_FRACTION=0.05;
+
 const carCanvas=document.getElementById("carCanvas");
 carCanvas.width=200;
 const networkCanvas=document.getElementById("networkCanvas");
@@ -36,6 +40,7 @@ function clearCanvases(){
 
 resizeCanvases();
 window.addEventListener("resize",resizeCanvases);
+window.addEventListener("load",updateBestDistanceLabel);
 
 let cars=generateCars(getPopulationSize());
 let bestCar=cars[0];
@@ -515,9 +520,17 @@ function applyBrain(carList){
     }
 }
 
-function restartSim(){
+// brains: optional list of brains for the new cars (used by auto-evolve).
+// Without it the cars start from the saved brain, mutated.
+function restartSim(brains){
     cars=generateCars(getPopulationSize());
-    applyBrain(cars);
+    if(Array.isArray(brains)){
+        cars.forEach((car,i)=>{
+            if(brains[i]) car.brain=brains[i];
+        });
+    }else{
+        applyBrain(cars);
+    }
     // Traffic keeps driving forward, so without a reset every generation
     // after the first started further and further behind it.
     traffic=buildClassicTraffic();
@@ -850,10 +863,60 @@ document.addEventListener("keydown",(event)=>{
 
 animate();
 
+function isAutoEvolve(){
+    const el=document.getElementById("autoEvolve");
+    return !!(el && el.checked);
+}
+
+function getSavedBestDistance(){
+    const value=Number(localStorage.getItem("bestDistance"));
+    return Number.isFinite(value) && value>0 ? value : 0;
+}
+
+function updateBestDistanceLabel(){
+    const el=document.getElementById("bestDistance");
+    if(!el) return;
+    const best=getSavedBestDistance();
+    el.textContent="Best: "+(best>0 ? Math.round(best)+"px" : "–");
+}
+
+// Saves `brain` as the best brain if it went further than the saved one.
+// Returns true when it was saved.
+function keepIfBest(brain,distance){
+    if(distance<=getSavedBestDistance()) return false;
+    localStorage.setItem("bestBrain",JSON.stringify(brain));
+    localStorage.setItem("bestDistance",String(Math.round(distance)));
+    updateBestDistanceLabel();
+    return true;
+}
+
+// Called when every car has crashed or stalled with auto-evolve on: rank
+// the cars, keep the best brain if it is a new record, and start the next
+// generation from bred children instead of mutated copies of one brain.
+function evolveNextGeneration(){
+    const entries=cars.map(car=>({
+        brain:car.brain,
+        fitness:Genetics.fitnessOf(car,START_Y),
+    }));
+    const best=Genetics.rank(entries)[0];
+    if(keepIfBest(best.brain,best.fitness)){
+        showToast("New best: "+Math.round(best.fitness)+"px. Saved.");
+    }
+    const count=getPopulationSize();
+    const brains=Genetics.nextGeneration(entries,{
+        count,
+        eliteCount:Math.max(1,Math.round(count*ELITE_FRACTION)),
+        mutationRate:getMutationRate(),
+    });
+    restartSim(brains);
+}
+
 function save(){
     localStorage.setItem("bestBrain",
         JSON.stringify(bestCar.brain));
     const dist=Math.max(0,Math.round(START_Y-bestCar.y));
+    localStorage.setItem("bestDistance",String(dist));
+    updateBestDistanceLabel();
     showToast("Saved the leader's brain ("+dist+"px). Restart to train from it.");
 }
 
@@ -864,6 +927,8 @@ function discard(){
     }
     if(!confirm("Delete the saved brain? Training will start over from random brains.")) return;
     localStorage.removeItem("bestBrain");
+    localStorage.removeItem("bestDistance");
+    updateBestDistanceLabel();
     showToast("Saved brain deleted. The next restart uses random brains.");
 }
 
@@ -1194,6 +1259,10 @@ function drawHUD(time){
     carCtx.fillText("Dist:  "+dist+"px",12,58);
     carCtx.fillStyle="#aaa";
     carCtx.fillText("Mut:   "+getMutationRate().toFixed(2),12,74);
+    if(isAutoEvolve()){
+        carCtx.fillStyle="#00e676";
+        carCtx.fillText("AUTO",150,74);
+    }
 
     if(generationEnded){
         carCtx.fillStyle="rgba(0,230,118,0.15)";
@@ -1240,6 +1309,9 @@ function stepSimulation(){
             scrub.max=lastRunFrames.length-1;
             scrub.value=0;
             scrub.disabled=false;
+        }
+        if(isAutoEvolve()){
+            evolveNextGeneration();
         }
     }
 }
