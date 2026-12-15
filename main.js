@@ -547,6 +547,8 @@ let replayIndex=0;
 // i >= 0 = frame.pack[i]. Rank, not identity, because the pack is re-sorted
 // every tick, so stepping frames keeps following "the 3rd-place car".
 let selectedGhost=null;
+// P freezes the live simulation (not the replay, which has its own pause).
+let trainingPaused=false;
 
 function polygonAt(x,y,angle,width,height){
     const points=[];
@@ -797,7 +799,7 @@ function stepReplay(delta){
     updateScrubBar();
 }
 
-// S = Save, R = Restart. Ignored while typing in a field or with a
+// S = Save, R = Restart, P = pause training. Ignored while typing in a field or with a
 // modifier held, so Ctrl+S / Ctrl+R keep their browser meaning.
 document.addEventListener("keydown",(event)=>{
     if(event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
@@ -810,6 +812,9 @@ document.addEventListener("keydown",(event)=>{
     }else if(key==="r"){
         event.preventDefault();
         restartSim();
+    }else if(key==="p"){
+        event.preventDefault();
+        toggleTrainingPause();
     }
 });
 
@@ -1159,6 +1164,10 @@ function drawHUD(time){
     carCtx.font="bold 12px monospace";
     carCtx.fillStyle="#00e676";
     carCtx.fillText("Gen "+gen,12,22);
+    if(trainingPaused){
+        carCtx.fillStyle="#ffd54f";
+        carCtx.fillText("PAUSED (P)",110,22);
+    }
 
     carCtx.font="12px monospace";
     carCtx.fillStyle="#fff";
@@ -1177,13 +1186,9 @@ function drawHUD(time){
     carCtx.restore();
 }
 
-function animate(time){
-    if(replaying){
-        drawReplayFrame();
-        requestAnimationFrame(animate);
-        return;
-    }
-
+// One tick of training: move every car, pick the leader, record the frame
+// and end the generation once every car has crashed.
+function stepSimulation(){
     for(let i=0;i<traffic.length;i++){
         traffic[i].update(road.borders,[]);
     }
@@ -1216,6 +1221,22 @@ function animate(time){
             scrub.value=0;
             scrub.disabled=false;
         }
+    }
+}
+
+function toggleTrainingPause(){
+    trainingPaused=!trainingPaused;
+}
+
+function animate(time){
+    if(replaying){
+        drawReplayFrame();
+        requestAnimationFrame(animate);
+        return;
+    }
+
+    if(!trainingPaused){
+        stepSimulation();
     }
 
     clearCanvases();
