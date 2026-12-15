@@ -67,3 +67,18 @@ test("ignores corrupted stored history", () => {
         assert.deepEqual(Array.from(new GenerationStats().history), []);
     }
 });
+
+test("the generation count survives a reload after the history is capped", () => {
+    const storage = memoryStorage();
+    const GenerationStats = loadStats(storage);
+    const first = new GenerationStats();
+    for (let i = 0; i < 45; i++) {
+        first._recorded = false;
+        first.recordGeneration();
+    }
+    assert.equal(first.generation, 45);
+    const reloaded = new (loadStats(storage))();
+    assert.equal(reloaded.generation, 45);
+    reloaded.recordGeneration();
+    assert.equal(reloaded.history[reloaded.history.length - 1].gen, 46);
+});
