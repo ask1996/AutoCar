@@ -206,3 +206,16 @@ test("stalled cars are retired with reason stalled", () => {
     assert.equal(car.retiredBy, "stalled");
     assert.equal(car.stalled, true);
 });
+
+test("a car that is out stops sensing and running its network", () => {
+    const car = new Car(0, 0, 30, 50, "AI", 3);
+    run(car, 2);
+    let sensed = 0;
+    const original = car.sensor.update.bind(car.sensor);
+    car.sensor.update = (...args) => { sensed++; return original(...args); };
+    run(car, 3);
+    assert.equal(sensed, 3);
+    car.retire("timeout");
+    run(car, 5);
+    assert.equal(sensed, 3, "no sensing after retiring");
+});
