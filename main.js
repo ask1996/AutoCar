@@ -18,6 +18,11 @@ const ELITE_FRACTION=0.05;
 // Distance over which a ramped endless course goes from easy to hard.
 const COURSE_RAMP_DISTANCE=8000;
 
+// All-time best brains kept by auto-evolve, and how many of each
+// generation's best are offered to it.
+const HALL_OF_FAME_SIZE=5;
+const HALL_OF_FAME_CANDIDATES=3;
+
 // A generation ends after this many frames (one minute at 60 fps) even if
 // cars are still driving. Without it a car that gets past all the traffic,
 // or survives an endless course, would keep the generation going forever.
@@ -641,6 +646,17 @@ let generationFrame=0;
 // differs from the slider when adaptive mutation has boosted it.
 let effectiveMutationRate=null;
 
+function loadHallOfFame(){
+    const reference=cars[0].brain;
+    return HallOfFame.fromJSON(
+        readStoredJSON("hallOfFame",[]),
+        HALL_OF_FAME_SIZE,
+        brain=>isCompatibleBrain(brain,reference)
+    );
+}
+
+let hallOfFame=loadHallOfFame();
+
 function polygonAt(x,y,angle,width,height){
     const points=[];
     const rad=Math.hypot(width,height)/2;
@@ -954,7 +970,8 @@ function updateBestDistanceLabel(){
     const el=document.getElementById("bestDistance");
     if(!el) return;
     const best=getSavedBestDistance();
-    el.textContent="Best: "+(best>0 ? Math.round(best)+"px" : "–");
+    el.textContent="Best: "+(best>0 ? Math.round(best)+"px" : "–")+
+        (hallOfFame.length ? "  HoF "+hallOfFame.length : "");
 }
 
 // Saves `brain` as the best brain if it went further than the saved one.
@@ -975,9 +992,18 @@ function evolveNextGeneration(){
         brain:car.brain,
         fitness:Genetics.fitnessOf(car,START_Y),
     }));
-    const best=Genetics.rank(entries)[0];
+    const ranked=Genetics.rank(entries);
+    const best=ranked[0];
     if(keepIfBest(best.brain,best.fitness)){
         showToast("New best: "+Math.round(best.fitness)+"px. Saved.");
+    }
+    let hallChanged=false;
+    for(const entry of ranked.slice(0,HALL_OF_FAME_CANDIDATES)){
+        if(entry.fitness>0 && hallOfFame.add(entry.brain,entry.fitness)) hallChanged=true;
+    }
+    if(hallChanged){
+        localStorage.setItem("hallOfFame",JSON.stringify(hallOfFame.toJSON()));
+        updateBestDistanceLabel();
     }
     const count=getPopulationSize();
     const mutationRate=nextMutationRate();
@@ -986,6 +1012,12 @@ function evolveNextGeneration(){
         eliteCount:Math.max(1,Math.round(count*ELITE_FRACTION)),
         mutationRate,
     });
+    // Re-introduce one hall-of-fame brain in place of the last child,
+    // cycling through the hall (skipping #1, usually already an elite).
+    if(hallOfFame.length>1 && brains.length>1){
+        const index=1+genStats.generation%(hallOfFame.length-1);
+        brains[brains.length-1]=hallOfFame.brainAt(index);
+    }
     restartSim(brains);
     effectiveMutationRate=mutationRate;
 }
@@ -1007,6 +1039,8 @@ function discard(){
     if(!confirm("Delete the saved brain? Training will start over from random brains.")) return;
     localStorage.removeItem("bestBrain");
     localStorage.removeItem("bestDistance");
+    localStorage.removeItem("hallOfFame");
+    hallOfFame=new HallOfFame(HALL_OF_FAME_SIZE);
     updateBestDistanceLabel();
     showToast("Saved brain deleted. The next restart uses random brains.");
 }
