@@ -69,3 +69,27 @@ test("only AI cars get a sensor and a brain", () => {
     assert.equal(ai.brain.levels.length, 2);
     assert.equal(ai.useBrain, true);
 });
+
+test("polygon corners match the car's size and position", () => {
+    const car = new Car(50, 80, 30, 50, "Dummy", 0);
+    car.controls.forward = false;
+    run(car, 1);
+    const xs = car.polygon.map(p => p.x);
+    const ys = car.polygon.map(p => p.y);
+    const close = (a, b) => Math.abs(a - b) < 1e-9;
+    assert.equal(car.polygon.length, 4);
+    assert.ok(close(Math.min(...xs), 35) && close(Math.max(...xs), 65));
+    assert.ok(close(Math.min(...ys), 55) && close(Math.max(...ys), 105));
+});
+
+test("polygon rotates with the car", () => {
+    const car = new Car(0, 0, 30, 50, "Dummy", 0);
+    car.controls.forward = false;
+    car.angle = Math.PI / 2;
+    run(car, 1);
+    const xs = car.polygon.map(p => p.x);
+    const ys = car.polygon.map(p => p.y);
+    // Turned 90 degrees, the 50px length now lies along x.
+    assert.ok(Math.abs(Math.max(...xs) - Math.min(...xs) - 50) < 1e-9);
+    assert.ok(Math.abs(Math.max(...ys) - Math.min(...ys) - 30) < 1e-9);
+});
