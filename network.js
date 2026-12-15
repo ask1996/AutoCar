@@ -1,10 +1,12 @@
 class NeuralNetwork{
 
-    constructor(neuronCounts){
+    // rng: optional random source in [0, 1), e.g. createRng(seed) for a
+    // reproducible network. Defaults to Math.random.
+    constructor(neuronCounts,rng=Math.random){
         this.levels=[];
         for(let i=0;i<neuronCounts.length-1;i++){
             this.levels.push(new Level(
-                neuronCounts[i],neuronCounts[i+1]
+                neuronCounts[i],neuronCounts[i+1],rng
             ));
         }
     }
@@ -25,12 +27,12 @@ class NeuralNetwork{
         return JSON.parse(JSON.stringify(network));
     }
 
-    static mutate(network,amount=1){
+    static mutate(network,amount=1,rng=Math.random){
         network.levels.forEach(level => {
             for(let i=0;i<level.biases.length;i++){
                 level.biases[i]=lerp(
                     level.biases[i],
-                    Math.random()*2-1,
+                    rng()*2-1,
                     amount
 
                 )
@@ -39,7 +41,7 @@ class NeuralNetwork{
                 for(let j=0;j<level.weights[i].length;j++){
                     level.weights[i][j]=lerp(
                         level.weights[i][j],
-                        Math.random()*2-1,
+                        rng()*2-1,
                         amount
                     )
                 }
@@ -52,7 +54,7 @@ class NeuralNetwork{
 
 class Level{
 
-    constructor(inputCount,outputCount){
+    constructor(inputCount,outputCount,rng=Math.random){
         this.inputs=new Array(inputCount);
         this.outputs=new Array(outputCount);
         this.biases=new Array(outputCount);
@@ -62,19 +64,19 @@ class Level{
             this.weights[i]=new Array(outputCount);
         }
 
-        Level.#randomize(this);
+        Level.#randomize(this,rng);
     }
 
-    static #randomize(level){
+    static #randomize(level,rng){
 
         for(let i=0;i<level.inputs.length;i++){
             for(let j=0;j<level.outputs.length;j++){
-                level.weights[i][j]=Math.random()*2-1;
+                level.weights[i][j]=rng()*2-1;
             }
         }
 
         for(let i=0;i<level.biases.length;i++){
-            level.biases[i]=Math.random()*2-1;
+            level.biases[i]=rng()*2-1;
         }
     }
 

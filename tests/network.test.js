@@ -94,3 +94,21 @@ test("a partial mutation moves each value part of the way", () => {
     assert.ok(Math.abs(net.levels[0].weights[0][0]) <= 0.5);
     assert.ok(Math.abs(net.levels[0].biases[0]) <= 0.5);
 });
+
+test("a seeded rng makes construction and mutation reproducible", () => {
+    const rctx = load("random.js");
+    const make = () => {
+        const rng = rctx.createRng("seed");
+        const net = new NeuralNetwork([5, 6, 4], rng);
+        NeuralNetwork.mutate(net, 0.3, rng);
+        return snapshot(net);
+    };
+    assert.deepEqual(make(), make());
+});
+
+test("different seeds give different networks", () => {
+    const rctx = load("random.js");
+    const a = snapshot(new NeuralNetwork([5, 6, 4], rctx.createRng(1)));
+    const b = snapshot(new NeuralNetwork([5, 6, 4], rctx.createRng(2)));
+    assert.notDeepEqual(a, b);
+});
