@@ -28,7 +28,7 @@ class Road{
         
         const laneWidth=this.width/this.laneCount;
         return this.left+laneWidth/2+
-        Math.min(laneIndex,this.laneCount-1)*laneWidth;
+        Math.max(0,Math.min(laneIndex,this.laneCount-1))*laneWidth;
 
     }
 
