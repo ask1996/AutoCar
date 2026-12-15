@@ -694,6 +694,22 @@ function capturePack(carList,leader,size){
         ]);
 }
 
+// Traffic cars are recorded only this far ahead of or behind the leader:
+// enough to fill the view, without storing the whole endless course.
+const REPLAY_TRAFFIC_RANGE=1000;
+
+// Positions of the traffic near the leader, as [x, y] pairs rounded like
+// the pack. Traffic only drives straight ahead, so no angle is needed.
+function captureTraffic(trafficList,leader){
+    const out=[];
+    for(const car of trafficList){
+        if(Math.abs(car.y-leader.y)<=REPLAY_TRAFFIC_RANGE){
+            out.push([Math.round(car.x*10)/10,Math.round(car.y*10)/10]);
+        }
+    }
+    return out;
+}
+
 function drawPolygon(ctx,poly){
     ctx.beginPath();
     ctx.moveTo(poly[0].x,poly[0].y);
@@ -761,8 +777,17 @@ function renderReplayFrame(frame){
     carCtx.save();
     carCtx.translate(0,-frame.y+carCanvas.height*0.7);
     road.draw(carCtx);
-    for(let i=0;i<traffic.length;i++){
-        traffic[i].draw(carCtx,"red");
+    if(Array.isArray(frame.traffic)){
+        // Traffic where it was when this frame was recorded.
+        carCtx.fillStyle="red";
+        for(const [x,y] of frame.traffic){
+            drawPolygon(carCtx,polygonAt(x,y,0,CAR_WIDTH,CAR_HEIGHT));
+        }
+    }else{
+        // Replays from before traffic was recorded: best effort.
+        for(let i=0;i<traffic.length;i++){
+            traffic[i].draw(carCtx,"red");
+        }
     }
 
     const pack=frame.pack || [];
@@ -1133,10 +1158,15 @@ function isValidPackEntry(entry){
 }
 
 // `pack` is optional so replays exported before multi-car recording still load.
+function isValidTrafficEntry(entry){
+    return Array.isArray(entry) && entry.length===2 && entry.every(v=>typeof v==="number" && Number.isFinite(v));
+}
+
 function isValidReplayFrames(frames){
     return Array.isArray(frames) && frames.length>0 && frames.every(
         f=>f && typeof f.x==="number" && typeof f.y==="number" && typeof f.angle==="number" &&
-            (f.pack===undefined || (Array.isArray(f.pack) && f.pack.every(isValidPackEntry)))
+            (f.pack===undefined || (Array.isArray(f.pack) && f.pack.every(isValidPackEntry))) &&
+            (f.traffic===undefined || (Array.isArray(f.traffic) && f.traffic.every(isValidTrafficEntry)))
     );
 }
 
@@ -1452,7 +1482,8 @@ function stepSimulation(){
     if(!generationEnded){
         currentRunFrames.push({
             x:bestCar.x,y:bestCar.y,angle:bestCar.angle,
-            pack:capturePack(cars,bestCar,getReplayPackSize())
+            pack:capturePack(cars,bestCar,getReplayPackSize()),
+            traffic:captureTraffic(traffic,bestCar)
         });
     }
 
