@@ -93,3 +93,34 @@ test("polygon rotates with the car", () => {
     assert.ok(Math.abs(Math.max(...xs) - Math.min(...xs) - 50) < 1e-9);
     assert.ok(Math.abs(Math.max(...ys) - Math.min(...ys) - 30) < 1e-9);
 });
+
+// Sets every weight and bias of a brain so that each output is fixed:
+// with all weights 0 the weighted sum is 0, and an output fires when
+// 0 > bias, so a bias of -1 means "on" and 1 means "off".
+function hardwire(brain, outputsOn) {
+    for (const level of brain.levels) {
+        level.weights = level.weights.map(row => row.map(() => 0));
+        level.biases = level.biases.map(() => -1);
+    }
+    const last = brain.levels[brain.levels.length - 1];
+    last.biases = outputsOn.map(on => (on ? -1 : 1));
+}
+
+test("an AI car follows its brain's outputs", () => {
+    const car = new Car(0, 0, 30, 50, "AI", 3);
+    hardwire(car.brain, [true, true, false, false]); // forward + left
+    run(car, 20);
+    assert.equal(car.controls.forward, 1);
+    assert.equal(car.controls.left, 1);
+    assert.equal(car.controls.right, 0);
+    assert.ok(car.y < 0, "moved forward");
+    assert.ok(car.angle > 0, "turned left");
+});
+
+test("an AI car whose brain outputs nothing stays put", () => {
+    const car = new Car(0, 0, 30, 50, "AI", 3);
+    hardwire(car.brain, [false, false, false, false]);
+    run(car, 20);
+    assert.equal(car.y, 0);
+    assert.equal(car.speed, 0);
+});
