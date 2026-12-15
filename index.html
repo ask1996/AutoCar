@@ -39,6 +39,16 @@
                 <button id="exportAllPresetsBtn" onclick="downloadAllPresets()" disabled title="Download every custom preset and checkpoint as one file. Import File or drag-and-drop adds them all back">Export All</button>
                 <input type="file" id="checkpointUpload" accept=".json" style="display:none" onchange="loadCheckpointFromFile(event)"/>
             </div>
+            <div id="courseControl">
+                <label for="course">Course</label>
+                <select id="course" onchange="restartSim()" title="Classic: the fixed 13-car course. Endless: random rows of traffic from the seed, never ending">
+                    <option value="classic">Classic</option>
+                    <option value="endless">Endless</option>
+                </select>
+                <input type="text" id="courseSeed" value="1" maxlength="20" size="8"
+                    title="Seed for the endless course. The same seed always builds the same road"
+                    onchange="restartSim()"/>
+            </div>
             <div id="evolveControl">
                 <label title="When every car has crashed, breed the next generation from the best cars and restart automatically. The best brain ever seen is saved whenever it improves">
                     <input type="checkbox" id="autoEvolve"/> Auto-evolve
