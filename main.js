@@ -518,6 +518,9 @@ function applyBrain(carList){
 function restartSim(){
     cars=generateCars(getPopulationSize());
     applyBrain(cars);
+    // Traffic keeps driving forward, so without a reset every generation
+    // after the first started further and further behind it.
+    traffic=buildClassicTraffic();
     bestCar=cars[0];
     generationEnded=false;
     trainingPaused=false;
@@ -540,9 +543,12 @@ const TRAFFIC_LAYOUT=[
     [2,-1100],[1,-1100],
     [2,-1300],[0,-1300],
 ];
-const traffic=TRAFFIC_LAYOUT.map(
-    ([lane,y])=>new Car(road.getLaneCenter(lane),y,CAR_WIDTH,CAR_HEIGHT,"Dummy",2)
-);
+function buildClassicTraffic(){
+    return TRAFFIC_LAYOUT.map(
+        ([lane,y])=>new Car(road.getLaneCenter(lane),y,CAR_WIDTH,CAR_HEIGHT,"Dummy",2)
+    );
+}
+let traffic=buildClassicTraffic();
 
 const genStats=new GenerationStats();
 let generationEnded=false;
