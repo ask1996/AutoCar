@@ -511,6 +511,7 @@ function restartSim(){
     applyBrain(cars);
     bestCar=cars[0];
     generationEnded=false;
+    trainingPaused=false;
     genStats._recorded=false;
     genStats.sessionBest=0;
     currentRunFrames=[];
