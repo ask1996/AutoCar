@@ -82,38 +82,23 @@ class Sensor{
         }
     }
 
+    // Each ray is drawn yellow up to what it hit and black beyond that,
+    // so the hit point is where the colour changes.
     draw(ctx){
         for(let i=0;i<this.rayCount;i++){
-            let end=this.rays[i][1];
-            if(this.readings[i]){
-                end=this.readings[i];
-            }
-
-            ctx.beginPath();
-            ctx.lineWidth=2;
-            ctx.strokeStyle="yellow";
-            ctx.moveTo(
-                this.rays[i][0].x,
-                this.rays[i][0].y
-            );
-            ctx.lineTo(
-                end.x,
-                end.y
-            );
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.lineWidth=2;
-            ctx.strokeStyle="black";
-            ctx.moveTo(
-                this.rays[i][1].x,
-                this.rays[i][1].y
-            );
-            ctx.lineTo(
-                end.x,
-                end.y
-            );
-            ctx.stroke();
+            const [start,end]=this.rays[i];
+            const hit=this.readings[i] || end;
+            Sensor.#drawLine(ctx,start,hit,"yellow");
+            Sensor.#drawLine(ctx,end,hit,"black");
         }
-    }        
+    }
+
+    static #drawLine(ctx,from,to,color){
+        ctx.beginPath();
+        ctx.lineWidth=2;
+        ctx.strokeStyle=color;
+        ctx.moveTo(from.x,from.y);
+        ctx.lineTo(to.x,to.y);
+        ctx.stroke();
+    }
 }
