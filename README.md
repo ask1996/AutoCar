@@ -1,13 +1,62 @@
 # SelfDrivingCar
-Self Driving Car|Neural Network project
+Self Driving Car | Neural Network project
 
-Download the project zip file.
+A browser simulation where a population of cars learns to drive through
+traffic. Each car has a small neural network for a brain; the best driver of
+each generation is saved and mutated to seed the next one.
 
-Open the index.html in the browser.
+## Running it
 
-Train 1000 of car's mutations to find the best path and save the path to the localstorage.
+No build step or dependencies. Open `index.html` in a browser.
 
-Refresh the page and see that the car finds the best path.
+1. Let the cars run. The one that gets furthest is highlighted.
+2. Click **Save** to store the leader's brain in `localStorage`.
+3. Click **Restart** (or reload the page). New cars start from the saved brain
+   with small random mutations.
+4. Repeat until a car gets through the traffic. **Delete** clears the saved
+   brain and starts from scratch.
+
+## How it works
+
+- **Sensors** (`sensor.js`): each car casts 5 rays across a 90 degree arc in
+  front of it. A reading is how close the nearest road border or traffic car
+  is along that ray (0 = nothing, 1 = touching).
+- **Brain** (`network.js`): a feed-forward network with layers `[5, 6, 4]`.
+  The 5 inputs are the sensor readings; the 4 outputs are forward, left,
+  right and reverse. A neuron fires (1) when its weighted input sum is above
+  its bias, otherwise it outputs 0.
+- **Evolution** (`main.js`): every generation spawns N cars from the saved
+  brain. `NeuralNetwork.mutate(brain, rate)` moves each weight and bias
+  towards a random value by the mutation rate. The **Population** and
+  **Mutation** sliders, and the Explore / Balanced / Exploit presets, tune
+  this trade-off.
+- **Physics and collisions** (`car.js`, `utils.js`): cars accelerate, brake,
+  and steer with friction. A car is damaged when its polygon intersects a
+  road border or another car.
+
+## Project layout
+
+| File | Purpose |
+| --- | --- |
+| `index.html`, `style.css` | Page layout and controls |
+| `main.js` | Game loop, generations, presets, replay and import/export |
+| `car.js` | Car physics, collision and drawing |
+| `sensor.js` | Ray casting |
+| `network.js` | Neural network and mutation |
+| `road.js` | Lanes and road borders |
+| `controls.js` | Keyboard and dummy-traffic controls |
+| `visualizer.js` | Draws the live network on the right-hand canvas |
+| `stats.js` | Per-generation stats chart |
+| `utils.js` | Math helpers: `lerp`, segment and polygon intersection |
+
+## Tests
+
+Unit tests use Node's built-in test runner (Node 18 or newer), no install
+needed:
+
+```
+npm test
+```
 
 ## Checkpoint files
 
