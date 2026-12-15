@@ -29,26 +29,23 @@ class Car {
 
     update(roadBorders,traffic) {
         if(!this.damaged){
-        this.#move();
-        this.polygon=this.#createPolygon();
-        this.damaged=this.#assessDamage(roadBorders,traffic);
+            this.#move();
+            this.polygon=this.#createPolygon();
+            this.damaged=this.#assessDamage(roadBorders,traffic);
         }
         if(this.sensor){
             this.sensor.update(roadBorders,traffic);
-            const offsets=this.sensor.readings.map(
-                s=>s==null?0:1-s.offset
-            );
-        const outputs=NeuralNetwork.feedForward(offsets,this.brain);
-       
-        if(this.brain){
-            this.controls.forward=outputs[0];
-            this.controls.left=outputs[1];
-            this.controls.right=outputs[2];
-            this.controls.reverse=outputs[3];
+            if(this.useBrain){
+                const offsets=this.sensor.readings.map(
+                    s=>s==null?0:1-s.offset
+                );
+                const outputs=NeuralNetwork.feedForward(offsets,this.brain);
+                this.controls.forward=outputs[0];
+                this.controls.left=outputs[1];
+                this.controls.right=outputs[2];
+                this.controls.reverse=outputs[3];
+            }
         }
-        }
-       
-
     }
 
     #assessDamage(roadBorders,traffic){
