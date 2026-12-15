@@ -377,7 +377,7 @@ function loadCheckpointFromFile(event){
             const data=JSON.parse(e.target.result);
             if(classifyImportData(data)==="bundle"){
                 const result=importPresetBundleData(data);
-                if(result.added.length>0) showImportToast(describeBundleAdded(result.added),false);
+                if(result.added.length>0) showToast(describeBundleAdded(result.added),false);
                 if(result.errors.length>0){
                     alert("Some presets in "+file.name+" were not imported:\n"+result.errors.join("\n"));
                 }
@@ -811,22 +811,22 @@ function save(){
     localStorage.setItem("bestBrain",
         JSON.stringify(bestCar.brain));
     const dist=Math.max(0,Math.round(100-bestCar.y));
-    showImportToast("Saved the leader's brain ("+dist+"px). Restart to train from it.");
+    showToast("Saved the leader's brain ("+dist+"px). Restart to train from it.");
 }
 
 function discard(){
     if(!localStorage.getItem("bestBrain")){
-        showImportToast("There is no saved brain to delete.");
+        showToast("There is no saved brain to delete.");
         return;
     }
     if(!confirm("Delete the saved brain? Training will start over from random brains.")) return;
     localStorage.removeItem("bestBrain");
-    showImportToast("Saved brain deleted. The next restart uses random brains.");
+    showToast("Saved brain deleted. The next restart uses random brains.");
 }
 
 function clearStats(){
     genStats.clearHistory();
-    showImportToast("Generation history cleared.");
+    showToast("Generation history cleared.");
 }
 
 function downloadBrain(){
@@ -1038,15 +1038,15 @@ function describeImportResult(result){
     return parts.join(" \u00b7 ");
 }
 
-let importToastTimer=null;
-function showImportToast(message,isError){
+let toastTimer=null;
+function showToast(message,isError){
     const toast=document.getElementById("importToast");
     if(!toast || !message) return;
     toast.textContent=message;
     toast.classList.toggle("error",!!isError);
     toast.classList.add("visible");
-    clearTimeout(importToastTimer);
-    importToastTimer=setTimeout(()=>toast.classList.remove("visible"),3500);
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>toast.classList.remove("visible"),3500);
 }
 
 function readFileText(file){
@@ -1074,7 +1074,7 @@ async function handleDroppedFiles(fileList){
         return result;
     }
     const summary=describeImportResult(result);
-    if(summary) showImportToast(summary,false);
+    if(summary) showToast(summary,false);
     if(result.errors.length>0){
         alert("Some files were not imported:\n"+result.errors.join("\n"));
     }
