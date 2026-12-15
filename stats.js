@@ -4,7 +4,10 @@ class GenerationStats {
 
     constructor() {
         this.history = GenerationStats.#loadHistory();
-        this.generation = this.history.length;
+        // The history is capped, so its length is not the generation count;
+        // continue from the last recorded generation number instead.
+        const last = this.history[this.history.length - 1];
+        this.generation = last && Number.isFinite(last.gen) ? last.gen : this.history.length;
         this.sessionBest = 0;
         this._recorded = false;
     }
