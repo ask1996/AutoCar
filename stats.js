@@ -49,6 +49,21 @@ class GenerationStats {
         return outcomes;
     }
 
+    // History as CSV, one row per generation. Fields an entry does not have
+    // (older entries only store gen and distance) are left empty.
+    static toCSV(history) {
+        const columns = ["gen", "best", "mean", "median", "crashed", "stalled", "timeout", "diversity"];
+        const cell = value => (value === undefined || value === null ? "" : String(value));
+        const rows = history.map(entry => {
+            const outcomes = entry.outcomes || {};
+            return [
+                entry.gen, entry.distance, entry.mean, entry.median,
+                outcomes.crashed, outcomes.stalled, outcomes.timeout, entry.diversity,
+            ].map(cell).join(",");
+        });
+        return [columns.join(","), ...rows].join("\n") + "\n";
+    }
+
     trackDistance(distance) {
         if (distance > this.sessionBest) {
             this.sessionBest = distance;

@@ -143,3 +143,21 @@ test("recordGeneration keeps the population diversity to three decimals", () => 
     stats.recordGeneration({ distances: [1, 2], diversity: NaN });
     assert.equal("diversity" in JSON.parse(storage.data.genStats)[1], false);
 });
+
+test("toCSV writes a header and one row per generation, blank for missing fields", () => {
+    const GenerationStats = loadStats(memoryStorage());
+    const csv = GenerationStats.toCSV([
+        { gen: 1, distance: 100 },
+        { gen: 2, distance: 150, mean: 60, median: 55,
+          outcomes: { crashed: 90, stalled: 8, timeout: 2 }, diversity: 0.4 },
+    ]);
+    assert.equal(csv,
+        "gen,best,mean,median,crashed,stalled,timeout,diversity\n" +
+        "1,100,,,,,,\n" +
+        "2,150,60,55,90,8,2,0.4\n");
+});
+
+test("toCSV of an empty history is just the header", () => {
+    const GenerationStats = loadStats(memoryStorage());
+    assert.equal(GenerationStats.toCSV([]), "gen,best,mean,median,crashed,stalled,timeout,diversity\n");
+});
