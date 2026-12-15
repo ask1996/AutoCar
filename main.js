@@ -53,8 +53,8 @@ function applyPresetValues(preset){
 }
 
 function getCustomPresets(){
-    const raw=localStorage.getItem("customPresets");
-    return raw ? JSON.parse(raw) : {};
+    const presets=readStoredJSON("customPresets",{});
+    return presets && typeof presets==="object" && !Array.isArray(presets) ? presets : {};
 }
 
 function setCustomPresets(presets){
@@ -453,16 +453,34 @@ function renderCustomPresets(){
 
 renderCustomPresets();
 
+// Parses JSON from localStorage, returning `fallback` when the key is missing
+// or the stored text is not valid JSON (hand-edited, truncated by a full
+// quota, written by an older version), so one bad entry cannot stop the page
+// from loading.
+function readStoredJSON(key,fallback){
+    const raw=localStorage.getItem(key);
+    if(raw===null) return fallback;
+    try{
+        return JSON.parse(raw);
+    }catch(err){
+        console.warn('Ignoring unreadable localStorage "'+key+'":',err);
+        return fallback;
+    }
+}
+
 function applyBrain(carList){
-    if(localStorage.getItem("bestBrain")){
-        const rate=getMutationRate();
-        for(let i=0;i<carList.length;i++){
-            carList[i].brain=JSON.parse(
-                localStorage.getItem("bestBrain")
-            );
-            if(i!=0){
-                NeuralNetwork.mutate(carList[i].brain,rate);
-            }
+    const saved=readStoredJSON("bestBrain",null);
+    if(!saved || !carList.length) return;
+    if(!isCompatibleBrain(saved,carList[0].brain)){
+        console.warn("Saved brain does not match the network shape; starting fresh.");
+        return;
+    }
+    const rate=getMutationRate();
+    const json=JSON.stringify(saved);
+    for(let i=0;i<carList.length;i++){
+        carList[i].brain=JSON.parse(json);
+        if(i!=0){
+            NeuralNetwork.mutate(carList[i].brain,rate);
         }
     }
 }

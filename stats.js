@@ -1,10 +1,18 @@
 class GenerationStats {
     constructor() {
-        const saved = localStorage.getItem("genStats");
-        this.history = saved ? JSON.parse(saved) : [];
+        this.history = GenerationStats.#loadHistory();
         this.generation = this.history.length;
         this.sessionBest = 0;
         this._recorded = false;
+    }
+
+    static #loadHistory() {
+        try {
+            const saved = JSON.parse(localStorage.getItem("genStats"));
+            return Array.isArray(saved) ? saved : [];
+        } catch (err) {
+            return [];
+        }
     }
 
     trackDistance(distance) {
