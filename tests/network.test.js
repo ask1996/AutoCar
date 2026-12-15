@@ -57,3 +57,40 @@ test("mutate with amount 1 replaces the parameters", () => {
     NeuralNetwork.mutate(net, 1);
     assert.notDeepEqual(snapshot(net), before);
 });
+
+test("clone makes an independent deep copy", () => {
+    const net = new NeuralNetwork([5, 6, 4]);
+    const copy = NeuralNetwork.clone(net);
+    assert.deepEqual(snapshot(copy), snapshot(net));
+    NeuralNetwork.mutate(copy, 1);
+    assert.notDeepEqual(snapshot(copy), snapshot(net));
+});
+
+test("clone of a stored brain can be fed forward", () => {
+    const stored = JSON.parse(JSON.stringify(new NeuralNetwork([5, 6, 4])));
+    const outputs = NeuralNetwork.feedForward([0, 0, 0, 0, 0], NeuralNetwork.clone(stored));
+    assert.equal(outputs.length, 4);
+});
+
+test("mutated parameters stay inside [-1, 1]", () => {
+    const net = new NeuralNetwork([5, 6, 4]);
+    for (let round = 0; round < 50; round++) {
+        NeuralNetwork.mutate(net, Math.random());
+    }
+    for (const level of net.levels) {
+        for (const b of level.biases) assert.ok(b >= -1 && b <= 1);
+        for (const row of level.weights) {
+            for (const w of row) assert.ok(w >= -1 && w <= 1);
+        }
+    }
+});
+
+test("a partial mutation moves each value part of the way", () => {
+    const net = new NeuralNetwork([1, 1]);
+    net.levels[0].weights[0][0] = 0;
+    net.levels[0].biases[0] = 0;
+    NeuralNetwork.mutate(net, 0.5);
+    // lerp(0, r, 0.5) = r / 2 with r in [-1, 1].
+    assert.ok(Math.abs(net.levels[0].weights[0][0]) <= 0.5);
+    assert.ok(Math.abs(net.levels[0].biases[0]) <= 0.5);
+});
