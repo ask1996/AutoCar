@@ -39,6 +39,7 @@ class Car {
             this.#move();
             this.#trackProgress();
             this.polygon=this.#createPolygon();
+            this.bounds=polygonBounds(this.polygon);
             this.damaged=this.#assessDamage(roadBorders,traffic);
         }
         if(this.sensor){
@@ -86,7 +87,12 @@ class Car {
             }
         }
         for(let i=0;i<traffic.length;i++){
-            if(polysIntersect(this.polygon,traffic[i].polygon)){
+            const other=traffic[i];
+            // Skip the exact edge test for cars whose boxes are apart.
+            if(other.bounds && !boundsOverlap(this.bounds,other.bounds)){
+                continue;
+            }
+            if(polysIntersect(this.polygon,other.polygon)){
                 return true;
             }
         }

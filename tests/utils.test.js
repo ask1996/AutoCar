@@ -81,3 +81,16 @@ test("polysIntersect only checks edges, so a polygon fully inside another is not
     const inner = [{ x: 4, y: 4 }, { x: 6, y: 4 }, { x: 6, y: 6 }, { x: 4, y: 6 }];
     assert.equal(ctx.polysIntersect(outer, inner), false);
 });
+
+test("polygonBounds returns the enclosing box", () => {
+    const b = ctx.polygonBounds([{ x: 3, y: -1 }, { x: -2, y: 4 }, { x: 0, y: 0 }]);
+    assert.deepEqual({ ...b }, { minX: -2, maxX: 3, minY: -1, maxY: 4 });
+});
+
+test("boundsOverlap detects overlap, touching and separation", () => {
+    const box = (minX, minY, size) => ({ minX, minY, maxX: minX + size, maxY: minY + size });
+    assert.equal(ctx.boundsOverlap(box(0, 0, 2), box(1, 1, 2)), true);
+    assert.equal(ctx.boundsOverlap(box(0, 0, 2), box(2, 0, 2)), true, "touching edges");
+    assert.equal(ctx.boundsOverlap(box(0, 0, 2), box(3, 0, 2)), false);
+    assert.equal(ctx.boundsOverlap(box(0, 0, 2), box(0, 5, 2)), false);
+});

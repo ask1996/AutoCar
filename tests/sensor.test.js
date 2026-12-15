@@ -57,3 +57,44 @@ test("traffic polygons are detected too", () => {
     const middle = sensor.readings[Math.floor(sensor.rayCount / 2)];
     assert.ok(Math.abs(middle.y - -40) < 1e-9);
 });
+
+// Reference implementation without any culling: nearest hit over every
+// border and every traffic edge.
+function bruteForceReading(utils, ray, borders, traffic) {
+    const segments = [...borders];
+    for (const t of traffic) {
+        const p = t.polygon;
+        for (let j = 0; j < p.length; j++) segments.push([p[j], p[(j + 1) % p.length]]);
+    }
+    let best = null;
+    for (const [a, b] of segments) {
+        const hit = utils.getIntersection(ray[0], ray[1], a, b);
+        if (hit && (!best || hit.offset < best.offset)) best = hit;
+    }
+    return best;
+}
+
+test("culling far traffic never changes a reading", () => {
+    const sctx = load("random.js", "utils.js", "sensor.js");
+    const SensorClass = lookup(sctx, "Sensor");
+    const rng = sctx.createRng("sensor-cull");
+    for (let trial = 0; trial < 200; trial++) {
+        const carPos = { x: rng() * 200, y: rng() * 400 - 200, angle: rng() * 2 - 1 };
+        const traffic = [];
+        for (let k = 0; k < 15; k++) {
+            const x = rng() * 600 - 200, y = rng() * 800 - 400;
+            traffic.push({ polygon: [
+                { x, y }, { x: x + 30, y }, { x: x + 30, y: y + 50 }, { x, y: y + 50 },
+            ] });
+        }
+        const borders = [[{ x: 0, y: -1e6 }, { x: 0, y: 1e6 }]];
+        const sensor = new SensorClass(carPos);
+        sensor.update(borders, traffic);
+        sensor.rays.forEach((ray, i) => {
+            const expected = bruteForceReading(sctx, ray, borders, traffic);
+            const got = sensor.readings[i];
+            assert.equal(got === null, expected === null, "trial " + trial + " ray " + i);
+            if (got) assert.ok(Math.abs(got.offset - expected.offset) < 1e-12);
+        });
+    }
+});
