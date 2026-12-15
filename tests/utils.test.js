@@ -49,3 +49,35 @@ test("getRGBA maps positive values to yellow and negative to blue", () => {
     assert.equal(ctx.getRGBA(1), "rgba(255,255,0,1)");
     assert.equal(ctx.getRGBA(-0.5), "rgba(0,0,255,0.5)");
 });
+
+test("getIntersection counts segments that touch at an endpoint", () => {
+    const hit = ctx.getIntersection(
+        { x: 0, y: 0 }, { x: 10, y: 0 },
+        { x: 10, y: -5 }, { x: 10, y: 5 }
+    );
+    assert.equal(hit.x, 10);
+    assert.equal(hit.y, 0);
+    assert.equal(hit.offset, 1);
+});
+
+test("getIntersection offset is measured along the first segment", () => {
+    const hit = ctx.getIntersection(
+        { x: 0, y: 0 }, { x: 0, y: -100 },
+        { x: -5, y: -25 }, { x: 5, y: -25 }
+    );
+    assert.equal(hit.offset, 0.25);
+});
+
+test("polysIntersect works with an open polyline such as a road border", () => {
+    const border = [{ x: 5, y: -100 }, { x: 5, y: 100 }];
+    const box = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }];
+    assert.equal(ctx.polysIntersect(box, border), true);
+});
+
+test("polysIntersect only checks edges, so a polygon fully inside another is not a hit", () => {
+    // Documents current behaviour: cars never fit inside each other, so the
+    // game only needs edge crossings.
+    const outer = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }];
+    const inner = [{ x: 4, y: 4 }, { x: 6, y: 4 }, { x: 6, y: 6 }, { x: 4, y: 6 }];
+    assert.equal(ctx.polysIntersect(outer, inner), false);
+});
