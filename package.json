@@ -4,6 +4,7 @@
   "private": true,
   "description": "Self-driving car simulation trained with a neural network and a genetic algorithm",
   "scripts": {
+    "check": "node scripts/check-syntax.js",
     "test": "node --test"
   },
   "engines": {

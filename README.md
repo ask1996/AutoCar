@@ -65,6 +65,7 @@ needed:
 
 ```
 npm test
+npm run check   # syntax-check every script that index.html loads
 ```
 
 GitHub Actions runs the same tests on Node 18, 20 and 22 for every push to
