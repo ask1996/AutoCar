@@ -36,7 +36,6 @@ class Controls{
                     this.reverse=true;
                     break;
             }
-            console.table(this);
         }
 
         
@@ -56,7 +55,6 @@ class Controls{
                     break;
             }
             
-            console.table(this);
         }
     }
 
