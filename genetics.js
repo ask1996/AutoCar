@@ -52,6 +52,41 @@ class Genetics{
         return Math.max(base,Math.min(max,boosted));
     }
 
+    // All biases and weights of a brain as one flat array, level by level.
+    static genes(brain){
+        const out=[];
+        for(const level of brain.levels){
+            out.push(...level.biases);
+            for(const row of level.weights) out.push(...row);
+        }
+        return out;
+    }
+
+    // How different the brains of a population are: the root mean square
+    // difference per gene between random pairs, averaged over `samples`
+    // pairs. 0 means every sampled pair is identical; two independent
+    // random brains (genes uniform in [-1, 1]) score about 0.82. Used to
+    // spot a population that has collapsed onto one solution.
+    static diversity(brains,options={}){
+        const {samples=200,rng=Math.random}=options;
+        if(brains.length<2) return 0;
+        const vectors=brains.map(Genetics.genes);
+        let total=0;
+        for(let s=0;s<samples;s++){
+            const i=Math.floor(rng()*vectors.length);
+            let j=Math.floor(rng()*(vectors.length-1));
+            if(j>=i) j++;
+            const a=vectors[i],b=vectors[j];
+            let sum=0;
+            for(let k=0;k<a.length;k++){
+                const d=a[k]-b[k];
+                sum+=d*d;
+            }
+            total+=Math.sqrt(sum/a.length);
+        }
+        return total/samples;
+    }
+
     // Entries sorted fittest first. Ties keep their original order.
     static rank(entries){
         return entries
