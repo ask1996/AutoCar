@@ -135,3 +135,41 @@ test("adaptiveMutationRate boosts only after the patience runs out", () => {
     assert.equal(Genetics.adaptiveMutationRate(0.1, 100, opts), 0.5, "capped at max");
     assert.equal(Genetics.adaptiveMutationRate(0.8, 100, opts), 0.8, "never below base");
 });
+
+test("genes flattens biases and weights level by level", () => {
+    const net = brain(1);
+    const flat = Genetics.genes(net);
+    assert.equal(flat.length, 6 + 5 * 6 + 4 + 6 * 4);
+    assert.equal(flat[0], net.levels[0].biases[0]);
+    assert.equal(flat[6], net.levels[0].weights[0][0]);
+});
+
+test("diversity is 0 for clones and about 0.82 for random brains", () => {
+    const rng = ctx.createRng("div");
+    const parent = brain(1);
+    const clones = Array.from({ length: 10 }, () => NeuralNetwork.clone(parent));
+    assert.equal(Genetics.diversity(clones, { rng }), 0);
+
+    const randoms = Array.from({ length: 30 }, (_, i) => brain(100 + i));
+    const d = Genetics.diversity(randoms, { rng, samples: 400 });
+    // E|a-b|^2 for a, b uniform in [-1, 1] is 2/3, so RMS ~ sqrt(2/3).
+    assert.ok(Math.abs(d - Math.sqrt(2 / 3)) < 0.05, "got " + d);
+});
+
+test("diversity drops as a population converges through mutation", () => {
+    const rng = ctx.createRng("conv");
+    const parent = brain(7);
+    const spread = amount => Array.from({ length: 20 }, () => {
+        const child = NeuralNetwork.clone(parent);
+        NeuralNetwork.mutate(child, amount, rng);
+        return child;
+    });
+    const wide = Genetics.diversity(spread(0.6), { rng });
+    const narrow = Genetics.diversity(spread(0.05), { rng });
+    assert.ok(narrow < wide);
+});
+
+test("diversity of fewer than two brains is 0", () => {
+    assert.equal(Genetics.diversity([]), 0);
+    assert.equal(Genetics.diversity([brain(1)]), 0);
+});
