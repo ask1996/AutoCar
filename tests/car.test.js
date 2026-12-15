@@ -180,3 +180,9 @@ test("collisions with traffic are still detected with the bounding-box check", (
     assert.equal(car.damaged, true);
     assert.equal(car.stalled, false);
 });
+
+test("a new car has an outline before its first update", () => {
+    const car = new Car(10, 20, 30, 50, "AI");
+    assert.equal(car.polygon.length, 4);
+    assert.ok(car.bounds.minX < 10 && car.bounds.maxX > 10);
+});

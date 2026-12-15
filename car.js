@@ -32,6 +32,12 @@ class Car {
             );
         }
         this.controls = new Controls(controlType);
+
+        // Outline and box exist from the start, so a car can be drawn or
+        // hit-tested before its first update (auto-evolve spawns a new
+        // generation mid-frame, right before drawing).
+        this.polygon=this.#createPolygon();
+        this.bounds=polygonBounds(this.polygon);
     }
 
     update(roadBorders,traffic) {

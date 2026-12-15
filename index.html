@@ -39,6 +39,12 @@
                 <button id="exportAllPresetsBtn" onclick="downloadAllPresets()" disabled title="Download every custom preset and checkpoint as one file. Import File or drag-and-drop adds them all back">Export All</button>
                 <input type="file" id="checkpointUpload" accept=".json" style="display:none" onchange="loadCheckpointFromFile(event)"/>
             </div>
+            <div id="evolveControl">
+                <label title="When every car has crashed, breed the next generation from the best cars and restart automatically. The best brain ever seen is saved whenever it improves">
+                    <input type="checkbox" id="autoEvolve"/> Auto-evolve
+                </label>
+                <span id="bestDistance" title="Furthest distance of the saved brain">Best: –</span>
+            </div>
             <button onclick="restartSim()" title="Respawn cars with current mutation rate (R)">Restart</button>
             <div id="replayControl">
                 <div id="packControl">
