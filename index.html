@@ -39,6 +39,16 @@
                 <button id="exportAllPresetsBtn" onclick="downloadAllPresets()" disabled title="Download every custom preset and checkpoint as one file. Import File or drag-and-drop adds them all back">Export All</button>
                 <input type="file" id="checkpointUpload" accept=".json" style="display:none" onchange="loadCheckpointFromFile(event)"/>
             </div>
+            <div id="speedControl">
+                <label for="simSpeed">Speed</label>
+                <select id="simSpeed" title="Simulation steps per frame. Higher speeds train faster but only every Nth step is drawn">
+                    <option value="1">1×</option>
+                    <option value="2">2×</option>
+                    <option value="4">4×</option>
+                    <option value="8">8×</option>
+                    <option value="16">16×</option>
+                </select>
+            </div>
             <div id="courseControl">
                 <label for="course">Course</label>
                 <select id="course" onchange="restartSim()" title="Classic: the fixed 13-car course. Endless: random rows of traffic from the seed, never ending">

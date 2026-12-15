@@ -61,6 +61,15 @@ function getPopulationSize(){
     return el ? parseInt(el.value) : 100;
 }
 
+const SIM_SPEEDS=[1,2,4,8,16];
+
+// Simulation steps run per animation frame.
+function getSimSpeed(){
+    const el=document.getElementById("simSpeed");
+    const value=el ? parseInt(el.value,10) : 1;
+    return SIM_SPEEDS.includes(value) ? value : 1;
+}
+
 function getReplayPackSize(){
     const el=document.getElementById("replayPackSize");
     return el ? parseInt(el.value) : 10;
@@ -882,6 +891,9 @@ document.addEventListener("keydown",(event)=>{
     }else if(key==="r"){
         event.preventDefault();
         restartSim();
+    }else if(key==="+" || key==="=" || key==="-"){
+        event.preventDefault();
+        changeSimSpeed(key==="-" ? -1 : 1);
     }else if(key==="p"){
         event.preventDefault();
         toggleTrainingPause();
@@ -1307,6 +1319,11 @@ function drawHUD(time){
         carCtx.fillStyle="#00e676";
         carCtx.fillText("AUTO",150,74);
     }
+    const speed=getSimSpeed();
+    if(speed>1){
+        carCtx.fillStyle="#ffd54f";
+        carCtx.fillText(speed+"×",150,58);
+    }
 
     if(generationEnded){
         carCtx.fillStyle="rgba(0,230,118,0.15)";
@@ -1377,6 +1394,15 @@ function stepSimulation(){
     }
 }
 
+// Moves the speed selector one step up (+1) or down (-1).
+function changeSimSpeed(direction){
+    const el=document.getElementById("simSpeed");
+    if(!el) return;
+    const index=SIM_SPEEDS.indexOf(getSimSpeed());
+    const next=Math.max(0,Math.min(SIM_SPEEDS.length-1,index+direction));
+    el.value=String(SIM_SPEEDS[next]);
+}
+
 function toggleTrainingPause(){
     trainingPaused=!trainingPaused;
 }
@@ -1389,7 +1415,12 @@ function animate(time){
     }
 
     if(!trainingPaused){
-        stepSimulation();
+        // Fast-forward: physics, recording and evolution all run per step;
+        // only the drawing below is once per frame.
+        const steps=getSimSpeed();
+        for(let i=0;i<steps;i++){
+            stepSimulation();
+        }
     }
 
     clearCanvases();
