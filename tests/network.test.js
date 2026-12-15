@@ -1,0 +1,59 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { load, lookup } = require("./load");
+
+const ctx = load("utils.js", "network.js");
+const NeuralNetwork = lookup(ctx, "NeuralNetwork");
+
+function snapshot(network) {
+    return JSON.parse(JSON.stringify(network));
+}
+
+test("network has one level per pair of neuron counts", () => {
+    const net = new NeuralNetwork([5, 6, 4]);
+    assert.equal(net.levels.length, 2);
+    assert.equal(net.levels[0].inputs.length, 5);
+    assert.equal(net.levels[0].outputs.length, 6);
+    assert.equal(net.levels[1].inputs.length, 6);
+    assert.equal(net.levels[1].outputs.length, 4);
+});
+
+test("weights and biases start inside [-1, 1]", () => {
+    const net = new NeuralNetwork([5, 6, 4]);
+    for (const level of net.levels) {
+        for (const b of level.biases) assert.ok(b >= -1 && b <= 1);
+        for (const row of level.weights) {
+            for (const w of row) assert.ok(w >= -1 && w <= 1);
+        }
+    }
+});
+
+test("feedForward returns one binary output per output neuron", () => {
+    const net = new NeuralNetwork([5, 6, 4]);
+    const outputs = NeuralNetwork.feedForward([0, 0.2, 0.5, 0.8, 1], net);
+    assert.equal(outputs.length, 4);
+    for (const o of outputs) assert.ok(o === 0 || o === 1);
+});
+
+test("an output fires only when the weighted sum is above its bias", () => {
+    const net = new NeuralNetwork([2, 2]);
+    const level = net.levels[0];
+    level.weights = [[1, 1], [1, 1]];
+    level.biases = [0.5, 3];
+    const outputs = NeuralNetwork.feedForward([1, 1], net);
+    assert.deepEqual(Array.from(outputs), [1, 0]);
+});
+
+test("mutate with amount 0 leaves the network unchanged", () => {
+    const net = new NeuralNetwork([5, 6, 4]);
+    const before = snapshot(net);
+    NeuralNetwork.mutate(net, 0);
+    assert.deepEqual(snapshot(net), before);
+});
+
+test("mutate with amount 1 replaces the parameters", () => {
+    const net = new NeuralNetwork([5, 6, 4]);
+    const before = snapshot(net);
+    NeuralNetwork.mutate(net, 1);
+    assert.notDeepEqual(snapshot(net), before);
+});

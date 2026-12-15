@@ -13,4 +13,10 @@ function load(...files) {
     return context;
 }
 
-module.exports = { load };
+// `class` declarations live in the script scope, not on the context's global
+// object, so ctx.NeuralNetwork is undefined. Evaluate the name instead.
+function lookup(context, name) {
+    return vm.runInContext(name, context);
+}
+
+module.exports = { load, lookup };
