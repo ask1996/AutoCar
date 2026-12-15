@@ -173,3 +173,70 @@ test("diversity of fewer than two brains is 0", () => {
     assert.equal(Genetics.diversity([]), 0);
     assert.equal(Genetics.diversity([brain(1)]), 0);
 });
+
+const HallOfFame = lookup(ctx, "HallOfFame");
+
+test("the hall of fame keeps the fittest brains, best first, up to its size", () => {
+    const hall = new HallOfFame(3);
+    [5, 9, 1, 7, 3].forEach((fitness, i) => hall.add(brain(i), fitness));
+    assert.equal(hall.length, 3);
+    assert.deepEqual(Array.from(hall.entries, e => e.fitness), [9, 7, 5]);
+    assert.equal(hall.best().fitness, 9);
+});
+
+test("brains too weak for a full hall are rejected", () => {
+    const hall = new HallOfFame(2);
+    hall.add(brain(1), 10);
+    hall.add(brain(2), 20);
+    assert.equal(hall.add(brain(3), 5), false);
+    assert.equal(hall.add(brain(4), 10), false, "ties with the weakest do not get in");
+    assert.equal(hall.add(brain(5), 15), true);
+    assert.deepEqual(Array.from(hall.entries, e => e.fitness), [20, 15]);
+});
+
+test("the same brain is stored once with its best fitness", () => {
+    const hall = new HallOfFame(5);
+    const b = brain(1);
+    hall.add(b, 10);
+    assert.equal(hall.add(NeuralNetwork.clone(b), 8), false);
+    assert.equal(hall.add(NeuralNetwork.clone(b), 12), true);
+    assert.equal(hall.length, 1);
+    assert.equal(hall.best().fitness, 12);
+});
+
+test("the hall stores copies and hands out copies", () => {
+    const hall = new HallOfFame(2);
+    const b = brain(1);
+    hall.add(b, 10);
+    NeuralNetwork.mutate(b, 1);
+    assert.notDeepEqual(plain(hall.best().brain), plain(b), "later changes to the input do not leak in");
+    const out = hall.brainAt(0);
+    NeuralNetwork.mutate(out, 1);
+    assert.notDeepEqual(plain(out), plain(hall.best().brain), "changing a handed-out brain does not leak back");
+});
+
+test("brainAt wraps around and is null for an empty hall", () => {
+    const hall = new HallOfFame(3);
+    assert.equal(hall.brainAt(0), null);
+    hall.add(brain(1), 10);
+    hall.add(brain(2), 5);
+    assert.deepEqual(plain(hall.brainAt(2)), plain(hall.brainAt(0)));
+    assert.deepEqual(plain(hall.brainAt(-1)), plain(hall.brainAt(1)));
+});
+
+test("toJSON / fromJSON round trip and invalid entries are dropped", () => {
+    const hall = new HallOfFame(3);
+    hall.add(brain(1), 10);
+    hall.add(brain(2), 20);
+    const data = JSON.parse(JSON.stringify(hall.toJSON()));
+    const restored = HallOfFame.fromJSON(data, 3);
+    assert.deepEqual(Array.from(restored.entries, e => e.fitness), [20, 10]);
+    const filtered = HallOfFame.fromJSON(
+        [...data, { fitness: NaN, brain: data[0].brain }, { fitness: 5 }, null],
+        3,
+        b => b.levels.length === 2
+    );
+    assert.equal(filtered.length, 2);
+    assert.equal(HallOfFame.fromJSON("nope").length, 0);
+    assert.throws(() => new HallOfFame(0), /at least 1/);
+});
