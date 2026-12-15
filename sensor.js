@@ -53,13 +53,13 @@ class Sensor{
             }
         }
 
-        if(touches.length==0){
-            return null;
-        }else{
-            const offsets=touches.map(e=>e.offset);
-            const minOffset=Math.min(...offsets);
-            return touches.find(e=>e.offset==minOffset);
+        let nearest=null;
+        for(const touch of touches){
+            if(!nearest || touch.offset<nearest.offset){
+                nearest=touch;
+            }
         }
+        return nearest;
     }
 
     #castRays(){
