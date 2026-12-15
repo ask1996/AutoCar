@@ -7,10 +7,10 @@
         <link rel="stylesheet" href="style.css"/>
     </head>
     <body>
-        <canvas id="carCanvas"></canvas>
+        <canvas id="carCanvas" role="img" aria-label="Road with the training cars and traffic"></canvas>
         <div id="verticalButtons">
             <button onclick="save()" title="Save the leader's brain (S)">Save</button>
-            <button onclick="discard()">Delete</button>
+            <button onclick="discard()" title="Delete the saved brain and start over from random brains">Delete</button>
             <button onclick="clearStats()" title="Clear generation history">Clear Stats</button>
             <button onclick="downloadBrain()" title="Download brain weights as JSON">Export</button>
             <button onclick="document.getElementById('brainUpload').click()" title="Load brain weights from JSON file">Import</button>
@@ -57,7 +57,7 @@
                 <input type="file" id="replayUpload" accept=".json" style="display:none" onchange="loadReplayFromFile(event)"/>
             </div>
         </div>
-        <canvas id="networkCanvas"></canvas>
+        <canvas id="networkCanvas" role="img" aria-label="Neural network of the leading car and distance per generation chart"></canvas>
         <div id="dropOverlay"><div>Drop a brain, replay, checkpoint or preset bundle .json</div></div>
         <div id="importToast" role="status" aria-live="polite"></div>
         <script src="visualizer.js"></script>
