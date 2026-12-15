@@ -1087,9 +1087,12 @@ function drawHUD(time){
     const dist=Math.max(0,Math.round(100-bestCar.y));
     const gen=genStats.generation+(generationEnded?0:1);
 
+    // The box grows to fit the "All crashed" line when a generation ends.
+    const boxHeight=generationEnded?98:80;
+
     carCtx.save();
     carCtx.fillStyle="rgba(0,0,0,0.55)";
-    carCtx.fillRect(5,5,190,80);
+    carCtx.fillRect(5,5,190,boxHeight);
 
     carCtx.font="bold 12px monospace";
     carCtx.fillStyle="#00e676";
@@ -1104,7 +1107,7 @@ function drawHUD(time){
 
     if(generationEnded){
         carCtx.fillStyle="rgba(0,230,118,0.15)";
-        carCtx.fillRect(5,5,190,80);
+        carCtx.fillRect(5,5,190,boxHeight);
         carCtx.fillStyle="#00e676";
         carCtx.font="bold 11px monospace";
         carCtx.fillText("All crashed — save & restart",12,93);
