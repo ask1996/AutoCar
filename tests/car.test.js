@@ -124,3 +124,40 @@ test("an AI car whose brain outputs nothing stays put", () => {
     assert.equal(car.y, 0);
     assert.equal(car.speed, 0);
 });
+
+test("a parked car stalls after the frame limit and is retired", () => {
+    const car = new Car(0, 0, 30, 50, "Dummy", 3);
+    car.controls.forward = false;
+    run(car, 99);
+    assert.equal(car.checkStall(100), false);
+    run(car, 1);
+    assert.equal(car.checkStall(100), true);
+    assert.equal(car.damaged, true);
+    assert.equal(car.stalled, true);
+    assert.equal(car.checkStall(100), false, "only retired once");
+});
+
+test("a car driving forward never stalls", () => {
+    const car = new Car(0, 0, 30, 50, "Dummy", 3);
+    run(car, 500);
+    assert.equal(car.checkStall(100), false);
+    assert.equal(car.framesSinceProgress, 0);
+});
+
+test("reversing is not progress", () => {
+    const car = new Car(0, 0, 30, 50, "Dummy", 3);
+    run(car, 20);
+    car.controls.forward = false;
+    car.controls.reverse = true;
+    run(car, 60);
+    assert.ok(car.framesSinceProgress > 30);
+});
+
+test("crashed cars are not reported as stalled", () => {
+    const car = new Car(0, 0, 30, 50, "Dummy", 3);
+    const wall = [[{ x: -100, y: -5 }, { x: 100, y: -5 }]];
+    run(car, 300, wall);
+    assert.equal(car.damaged, true);
+    assert.equal(car.checkStall(10), false);
+    assert.equal(car.stalled, false);
+});
