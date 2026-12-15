@@ -1378,7 +1378,10 @@ function stepSimulation(){
 
     if(!generationEnded && cars.every(c=>c.damaged)){
         generationEnded=true;
-        genStats.recordGeneration();
+        genStats.recordGeneration({
+            distances:cars.map(car=>Genetics.fitnessOf(car,START_Y)),
+            outcomes:GenerationStats.countOutcomes(cars),
+        });
         lastRunFrames=currentRunFrames;
         const replayBtn=document.getElementById("replayBtn");
         if(replayBtn) replayBtn.disabled=false;

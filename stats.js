@@ -21,20 +21,61 @@ class GenerationStats {
         }
     }
 
+    // Best, mean and median of one generation's distances, rounded to whole
+    // pixels. Empty input gives zeros.
+    static summarize(distances) {
+        const values = distances.filter(Number.isFinite).slice().sort((a, b) => a - b);
+        if (values.length === 0) return { best: 0, mean: 0, median: 0 };
+        const mid = Math.floor(values.length / 2);
+        const median = values.length % 2
+            ? values[mid]
+            : (values[mid - 1] + values[mid]) / 2;
+        const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
+        return {
+            best: Math.round(values[values.length - 1]),
+            mean: Math.round(mean),
+            median: Math.round(median),
+        };
+    }
+
+    // How a generation's cars finished: crashed, stalled or timed out.
+    static countOutcomes(cars) {
+        const outcomes = { crashed: 0, stalled: 0, timeout: 0 };
+        for (const car of cars) {
+            if (car.retiredBy === "stalled") outcomes.stalled++;
+            else if (car.retiredBy === "timeout") outcomes.timeout++;
+            else if (car.damaged) outcomes.crashed++;
+        }
+        return outcomes;
+    }
+
     trackDistance(distance) {
         if (distance > this.sessionBest) {
             this.sessionBest = distance;
         }
     }
 
-    recordGeneration() {
+    // details (optional): { distances: number[], outcomes: {...} } for the
+    // whole population. Without it only the leader's distance is stored,
+    // which is also all that entries from older versions contain.
+    recordGeneration(details) {
         if (this._recorded) return;
         this._recorded = true;
         this.generation++;
-        this.history.push({
+        const entry = {
             gen: this.generation,
             distance: Math.round(this.sessionBest)
-        });
+        };
+        if (details && Array.isArray(details.distances)) {
+            const summary = GenerationStats.summarize(details.distances);
+            entry.distance = Math.max(entry.distance, summary.best);
+            entry.mean = summary.mean;
+            entry.median = summary.median;
+        }
+        if (details && details.outcomes) {
+            entry.outcomes = { ...details.outcomes };
+        }
+        this.history.push(entry);
         while (this.history.length > GenerationStats.MAX_HISTORY) {
             this.history.shift();
         }
@@ -62,7 +103,7 @@ class GenerationStats {
         ctx.fillStyle = "#aaa";
         ctx.font = "11px monospace";
         ctx.textAlign = "left";
-        ctx.fillText("Distance per Generation", padding, top + 14);
+        ctx.fillText("Best per gen (tick = mean)", padding, top + 14);
 
         const maxDist = this.history.length > 0
             ? Math.max(...this.history.map(h => h.distance), 1)
@@ -99,6 +140,13 @@ class GenerationStats {
                 ctx.fillStyle = `rgba(80, 160, 80, ${alpha})`;
             }
             ctx.fillRect(x, y, barW, barH);
+
+            // White tick at the population mean, when it was recorded.
+            if (Number.isFinite(entry.mean)) {
+                const meanY = barAreaTop + barAreaH - (entry.mean / maxDist) * barAreaH;
+                ctx.fillStyle = "rgba(255,255,255,0.85)";
+                ctx.fillRect(x, Math.round(meanY) - 1, barW, 2);
+            }
 
             if (isLast || visible.length <= 10) {
                 ctx.fillStyle = isLast ? "#fff" : "#888";

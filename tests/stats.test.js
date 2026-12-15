@@ -82,3 +82,53 @@ test("the generation count survives a reload after the history is capped", () =>
     reloaded.recordGeneration();
     assert.equal(reloaded.history[reloaded.history.length - 1].gen, 46);
 });
+
+test("summarize computes best, mean and median", () => {
+    const GenerationStats = loadStats(memoryStorage());
+    assert.deepEqual({ ...GenerationStats.summarize([10, 40, 20, 30]) }, { best: 40, mean: 25, median: 25 });
+    assert.deepEqual({ ...GenerationStats.summarize([5, 1, 9]) }, { best: 9, mean: 5, median: 5 });
+    assert.deepEqual({ ...GenerationStats.summarize([]) }, { best: 0, mean: 0, median: 0 });
+    assert.deepEqual({ ...GenerationStats.summarize([NaN, 4]) }, { best: 4, mean: 4, median: 4 });
+});
+
+test("countOutcomes splits crashed, stalled and timed-out cars", () => {
+    const GenerationStats = loadStats(memoryStorage());
+    const cars = [
+        { damaged: true, retiredBy: null },
+        { damaged: true, retiredBy: "stalled" },
+        { damaged: true, retiredBy: "timeout" },
+        { damaged: true },
+        { damaged: false },
+    ];
+    assert.deepEqual({ ...GenerationStats.countOutcomes(cars) }, { crashed: 2, stalled: 1, timeout: 1 });
+});
+
+test("recordGeneration stores the population summary and outcomes", () => {
+    const storage = memoryStorage();
+    const GenerationStats = loadStats(storage);
+    const stats = new GenerationStats();
+    stats.trackDistance(50);
+    stats.recordGeneration({ distances: [10, 20, 90], outcomes: { crashed: 3, stalled: 0, timeout: 0 } });
+    const saved = JSON.parse(storage.data.genStats)[0];
+    assert.deepEqual(saved, {
+        gen: 1, distance: 90, mean: 40, median: 20,
+        outcomes: { crashed: 3, stalled: 0, timeout: 0 },
+    });
+});
+
+test("the chart draws old and new history entries without errors", () => {
+    const storage = memoryStorage({
+        genStats: JSON.stringify([{ gen: 1, distance: 100 }, { gen: 2, distance: 150, mean: 60, median: 55 }]),
+    });
+    const GenerationStats = loadStats(storage);
+    const stats = new GenerationStats();
+    const calls = [];
+    const ctx = new Proxy({ canvas: { width: 300, height: 600 } }, {
+        get: (target, prop) => (prop in target ? target[prop] : (...args) => calls.push([prop, args])),
+        set: (target, prop, value) => { target[prop] = value; return true; },
+    });
+    stats.draw(ctx);
+    const rects = calls.filter(([name]) => name === "fillRect");
+    // background + 2 bars + 1 mean tick
+    assert.equal(rects.length, 4);
+});
