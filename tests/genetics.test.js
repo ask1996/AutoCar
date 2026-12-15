@@ -117,3 +117,21 @@ test("nextGeneration clamps elites to the population size and rejects empty inpu
     assert.equal(Genetics.nextGeneration(entries, { count: 1, eliteCount: 5 }).length, 1);
     assert.throws(() => Genetics.nextGeneration([], { count: 3 }), /at least one entry/);
 });
+
+test("stagnation counts generations since the last new best", () => {
+    const h = d => d.map(distance => ({ distance }));
+    assert.equal(Genetics.stagnation([]), 0);
+    assert.equal(Genetics.stagnation(h([10, 20, 30])), 0);
+    assert.equal(Genetics.stagnation(h([10, 50, 40, 50, 20])), 3, "ties are not improvements");
+    assert.equal(Genetics.stagnation(h([50, 10, 60])), 0);
+});
+
+test("adaptiveMutationRate boosts only after the patience runs out", () => {
+    const opts = { patience: 3, step: 0.05, max: 0.5 };
+    assert.equal(Genetics.adaptiveMutationRate(0.1, 0, opts), 0.1);
+    assert.equal(Genetics.adaptiveMutationRate(0.1, 2, opts), 0.1);
+    assert.ok(Math.abs(Genetics.adaptiveMutationRate(0.1, 3, opts) - 0.15) < 1e-12);
+    assert.ok(Math.abs(Genetics.adaptiveMutationRate(0.1, 5, opts) - 0.25) < 1e-12);
+    assert.equal(Genetics.adaptiveMutationRate(0.1, 100, opts), 0.5, "capped at max");
+    assert.equal(Genetics.adaptiveMutationRate(0.8, 100, opts), 0.8, "never below base");
+});

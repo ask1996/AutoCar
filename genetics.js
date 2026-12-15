@@ -24,6 +24,34 @@ class Genetics{
         return Math.max(0,startY-furthest);
     }
 
+    // Generations since the best distance last improved, given a stats
+    // history ordered oldest first ({ distance } entries). 0 when the most
+    // recent generation set a new best or there is no history.
+    static stagnation(history){
+        let best=-Infinity;
+        let since=0;
+        for(const entry of history){
+            if(entry.distance>best){
+                best=entry.distance;
+                since=0;
+            }else{
+                since++;
+            }
+        }
+        return since;
+    }
+
+    // Mutation rate that grows while training is stuck: after `patience`
+    // generations without a new best, add `step` per further stuck
+    // generation, up to `max`. Never lower than `base`, so a user who
+    // already chose a high rate keeps it.
+    static adaptiveMutationRate(base,stagnant,options={}){
+        const {patience=3,step=0.05,max=0.5}=options;
+        if(stagnant<patience) return base;
+        const boosted=base+step*(stagnant-patience+1);
+        return Math.max(base,Math.min(max,boosted));
+    }
+
     // Entries sorted fittest first. Ties keep their original order.
     static rank(entries){
         return entries
