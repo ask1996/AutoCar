@@ -2,6 +2,11 @@
 // because the cars travel towards negative y.
 const START_Y=100;
 
+// Size of every car, AI and traffic. Replays store only position and angle
+// and rebuild the outline from these.
+const CAR_WIDTH=30;
+const CAR_HEIGHT=50;
+
 const carCanvas=document.getElementById("carCanvas");
 carCanvas.width=200;
 const networkCanvas=document.getElementById("networkCanvas");
@@ -532,7 +537,7 @@ const TRAFFIC_LAYOUT=[
     [2,-1300],[0,-1300],
 ];
 const traffic=TRAFFIC_LAYOUT.map(
-    ([lane,y])=>new Car(road.getLaneCenter(lane),y,30,50,"Dummy",2)
+    ([lane,y])=>new Car(road.getLaneCenter(lane),y,CAR_WIDTH,CAR_HEIGHT,"Dummy",2)
 );
 
 const genStats=new GenerationStats();
@@ -655,18 +660,18 @@ function renderReplayFrame(frame){
     for(const [x,y,angle,damaged] of pack){
         if(damaged) packCrashed++;
         carCtx.fillStyle=damaged?"gray":"blue";
-        drawPolygon(carCtx,polygonAt(x,y,angle,30,50));
+        drawPolygon(carCtx,polygonAt(x,y,angle,CAR_WIDTH,CAR_HEIGHT));
     }
     carCtx.globalAlpha=1;
 
     carCtx.fillStyle="#ffd600";
-    drawPolygon(carCtx,polygonAt(frame.x,frame.y,frame.angle,30,50));
+    drawPolygon(carCtx,polygonAt(frame.x,frame.y,frame.angle,CAR_WIDTH,CAR_HEIGHT));
 
     const info=ghostInfo(frame,selectedGhost);
     if(info){
         carCtx.strokeStyle="#ff4081";
         carCtx.lineWidth=3;
-        const poly=polygonAt(info.x,info.y,info.angle,30,50);
+        const poly=polygonAt(info.x,info.y,info.angle,CAR_WIDTH,CAR_HEIGHT);
         carCtx.beginPath();
         carCtx.moveTo(poly[0].x,poly[0].y);
         for(let i=1;i<poly.length;i++) carCtx.lineTo(poly[i].x,poly[i].y);
@@ -745,11 +750,11 @@ function replayClickToWorld(clientX,clientY,frame){
 // Hit-test in reverse draw order so the car painted on top wins: the leader
 // first, then the pack from last-drawn to first-drawn.
 function hitTestReplayFrame(frame,pt){
-    if(pointInPolygon(pt,polygonAt(frame.x,frame.y,frame.angle,30,50))) return -1;
+    if(pointInPolygon(pt,polygonAt(frame.x,frame.y,frame.angle,CAR_WIDTH,CAR_HEIGHT))) return -1;
     const pack=frame.pack || [];
     for(let i=pack.length-1;i>=0;i--){
         const [x,y,angle]=pack[i];
-        if(pointInPolygon(pt,polygonAt(x,y,angle,30,50))) return i;
+        if(pointInPolygon(pt,polygonAt(x,y,angle,CAR_WIDTH,CAR_HEIGHT))) return i;
     }
     return null;
 }
@@ -1144,7 +1149,7 @@ window.addEventListener("drop",event=>{
 function generateCars(N){
     const cars=[];
     for(let i=0;i<N;i++){
-        cars.push(new Car(road.getLaneCenter(1),START_Y,30,50,"AI"));
+        cars.push(new Car(road.getLaneCenter(1),START_Y,CAR_WIDTH,CAR_HEIGHT,"AI"));
     }
     return cars;
 }
