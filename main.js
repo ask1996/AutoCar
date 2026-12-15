@@ -794,14 +794,18 @@ animate();
 function save(){
     localStorage.setItem("bestBrain",
         JSON.stringify(bestCar.brain));
+    const dist=Math.max(0,Math.round(100-bestCar.y));
+    showImportToast("Saved the leader's brain ("+dist+"px). Restart to train from it.");
 }
 
 function discard(){
     localStorage.removeItem("bestBrain");
+    showImportToast("Saved brain deleted. The next restart uses random brains.");
 }
 
 function clearStats(){
     genStats.clearHistory();
+    showImportToast("Generation history cleared.");
 }
 
 function downloadBrain(){
