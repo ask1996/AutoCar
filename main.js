@@ -1404,6 +1404,7 @@ function stepSimulation(){
         genStats.recordGeneration({
             distances:cars.map(car=>Genetics.fitnessOf(car,START_Y)),
             outcomes:GenerationStats.countOutcomes(cars),
+            diversity:Genetics.diversity(cars.map(car=>car.brain),{samples:100}),
         });
         lastRunFrames=currentRunFrames;
         const replayBtn=document.getElementById("replayBtn");
