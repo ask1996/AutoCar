@@ -1,3 +1,7 @@
+// y position every AI car starts from. Distance driven is START_Y - y,
+// because the cars travel towards negative y.
+const START_Y=100;
+
 const carCanvas=document.getElementById("carCanvas");
 carCanvas.width=200;
 const networkCanvas=document.getElementById("networkCanvas");
@@ -90,7 +94,7 @@ function saveCheckpointPreset(){
         mutation:getMutationRate(),
         brain:JSON.parse(JSON.stringify(bestCar.brain)),
         generation:genStats.generation+(generationEnded?0:1),
-        distance:Math.max(0,Math.round(100-bestCar.y)),
+        distance:Math.max(0,Math.round(START_Y-bestCar.y)),
     };
     setCustomPresets(presets);
     renderCustomPresets();
@@ -693,7 +697,7 @@ function ghostInfo(frame,selection){
         rank:selection+2,
         x,y,angle,
         damaged:!!damaged,
-        dist:Math.max(0,Math.round(100-y)),
+        dist:Math.max(0,Math.round(START_Y-y)),
         gap:Math.round(y-frame.y)
     };
 }
@@ -808,7 +812,7 @@ animate();
 function save(){
     localStorage.setItem("bestBrain",
         JSON.stringify(bestCar.brain));
-    const dist=Math.max(0,Math.round(100-bestCar.y));
+    const dist=Math.max(0,Math.round(START_Y-bestCar.y));
     showToast("Saved the leader's brain ("+dist+"px). Restart to train from it.");
 }
 
@@ -1118,14 +1122,14 @@ window.addEventListener("drop",event=>{
 function generateCars(N){
     const cars=[];
     for(let i=0;i<N;i++){
-        cars.push(new Car(road.getLaneCenter(1),100,30,50,"AI"));
+        cars.push(new Car(road.getLaneCenter(1),START_Y,30,50,"AI"));
     }
     return cars;
 }
 
 function drawHUD(time){
     const alive=cars.filter(c=>!c.damaged).length;
-    const dist=Math.max(0,Math.round(100-bestCar.y));
+    const dist=Math.max(0,Math.round(START_Y-bestCar.y));
     const gen=genStats.generation+(generationEnded?0:1);
 
     // The box grows to fit the "All crashed" line when a generation ends.
@@ -1173,7 +1177,7 @@ function animate(time){
     // Furthest car = smallest y (the road scrolls upwards).
     bestCar=cars.reduce((best,c)=>c.y<best.y?c:best,cars[0]);
 
-    const dist=Math.max(0,100-bestCar.y);
+    const dist=Math.max(0,START_Y-bestCar.y);
     genStats.trackDistance(dist);
 
     if(!generationEnded){
