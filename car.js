@@ -18,13 +18,12 @@ class Car {
         this.useBrain=controlType=="AI";
 
         if(controlType!=="Dummy"){
-        this.sensor=new Sensor(this);
-        this.brain=new NeuralNetwork(
-            [this.sensor.rayCount,6,4]
-        );
+            this.sensor=new Sensor(this);
+            this.brain=new NeuralNetwork(
+                [this.sensor.rayCount,6,4]
+            );
         }
         this.controls = new Controls(controlType);
-
     }
 
     update(roadBorders,traffic) {
@@ -139,20 +138,15 @@ class Car {
     }
 
     draw(ctx,color,drawSensor=false) {
-        if(this.damaged){
-            ctx.fillStyle="gray";
-        }else{
-            ctx.fillStyle=color;
-        }
+        ctx.fillStyle=this.damaged?"gray":color;
         ctx.beginPath();
         ctx.moveTo(this.polygon[0].x,this.polygon[0].y);
         for(let i=1;i<this.polygon.length;i++){
             ctx.lineTo(this.polygon[i].x,this.polygon[i].y);
-            
         }
         ctx.fill();
         if(this.sensor && drawSensor){
-        this.sensor.draw(ctx);
+            this.sensor.draw(ctx);
         }
     }
-};
+}
