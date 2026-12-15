@@ -23,6 +23,7 @@ No build step or dependencies. Open `index.html` in a browser.
 | `S` | Save the leader's brain |
 | `R` | Restart the generation |
 | `P` | Pause or resume training |
+| `Space` | Pause or resume a replay |
 | `←` / `→` | Step one frame back / forward in a paused replay |
 
 ## How it works
