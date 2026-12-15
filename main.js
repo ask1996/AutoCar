@@ -799,6 +799,11 @@ function save(){
 }
 
 function discard(){
+    if(!localStorage.getItem("bestBrain")){
+        showImportToast("There is no saved brain to delete.");
+        return;
+    }
+    if(!confirm("Delete the saved brain? Training will start over from random brains.")) return;
     localStorage.removeItem("bestBrain");
     showImportToast("Saved brain deleted. The next restart uses random brains.");
 }
