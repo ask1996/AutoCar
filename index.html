@@ -63,6 +63,9 @@
                 <label title="When every car has crashed, breed the next generation from the best cars and restart automatically. The best brain ever seen is saved whenever it improves">
                     <input type="checkbox" id="autoEvolve"/> Auto-evolve
                 </label>
+                <label title="While auto-evolving, raise the mutation rate when the best distance has not improved for 3 generations, to help escape a plateau">
+                    <input type="checkbox" id="adaptiveMutation"/> Adaptive mut.
+                </label>
                 <span id="bestDistance" title="Furthest distance of the saved brain">Best: –</span>
             </div>
             <button onclick="restartSim()" title="Respawn cars with current mutation rate (R)">Restart</button>

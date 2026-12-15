@@ -628,6 +628,10 @@ let trainingPaused=false;
 // Simulation steps since the current generation started.
 let generationFrame=0;
 
+// Mutation rate auto-evolve actually used for the current generation; it
+// differs from the slider when adaptive mutation has boosted it.
+let effectiveMutationRate=null;
+
 function polygonAt(x,y,angle,width,height){
     const points=[];
     const rad=Math.hypot(width,height)/2;
@@ -916,6 +920,17 @@ document.addEventListener("keydown",(event)=>{
 
 animate();
 
+function isAdaptiveMutation(){
+    const el=document.getElementById("adaptiveMutation");
+    return !!(el && el.checked);
+}
+
+function nextMutationRate(){
+    const base=getMutationRate();
+    if(!isAdaptiveMutation()) return base;
+    return Genetics.adaptiveMutationRate(base,Genetics.stagnation(genStats.history));
+}
+
 function isAutoEvolve(){
     const el=document.getElementById("autoEvolve");
     return !!(el && el.checked);
@@ -956,12 +971,14 @@ function evolveNextGeneration(){
         showToast("New best: "+Math.round(best.fitness)+"px. Saved.");
     }
     const count=getPopulationSize();
+    const mutationRate=nextMutationRate();
     const brains=Genetics.nextGeneration(entries,{
         count,
         eliteCount:Math.max(1,Math.round(count*ELITE_FRACTION)),
-        mutationRate:getMutationRate(),
+        mutationRate,
     });
     restartSim(brains);
+    effectiveMutationRate=mutationRate;
 }
 
 function save(){
@@ -1314,7 +1331,13 @@ function drawHUD(time){
     carCtx.fillText("Alive: "+alive+" / "+getPopulationSize(),12,40);
     carCtx.fillText("Dist:  "+dist+"px",12,58);
     carCtx.fillStyle="#aaa";
-    carCtx.fillText("Mut:   "+getMutationRate().toFixed(2),12,74);
+    const slider=getMutationRate();
+    const boosted=isAutoEvolve() && effectiveMutationRate!==null && effectiveMutationRate>slider;
+    carCtx.fillText("Mut:   "+slider.toFixed(2),12,74);
+    if(boosted){
+        carCtx.fillStyle="#ffd54f";
+        carCtx.fillText("→"+effectiveMutationRate.toFixed(2),96,74);
+    }
     if(isAutoEvolve()){
         carCtx.fillStyle="#00e676";
         carCtx.fillText("AUTO",150,74);
