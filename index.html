@@ -9,7 +9,7 @@
     <body>
         <canvas id="carCanvas"></canvas>
         <div id="verticalButtons">
-            <button onclick="save()">Save</button>
+            <button onclick="save()" title="Save the leader's brain (S)">Save</button>
             <button onclick="discard()">Delete</button>
             <button onclick="clearStats()" title="Clear generation history">Clear Stats</button>
             <button onclick="downloadBrain()" title="Download brain weights as JSON">Export</button>
@@ -39,7 +39,7 @@
                 <button id="exportAllPresetsBtn" onclick="downloadAllPresets()" disabled title="Download every custom preset and checkpoint as one file. Import File or drag-and-drop adds them all back">Export All</button>
                 <input type="file" id="checkpointUpload" accept=".json" style="display:none" onchange="loadCheckpointFromFile(event)"/>
             </div>
-            <button onclick="restartSim()" title="Respawn cars with current mutation rate">Restart</button>
+            <button onclick="restartSim()" title="Respawn cars with current mutation rate (R)">Restart</button>
             <div id="replayControl">
                 <div id="packControl">
                     <label for="replayPackSize">Ghosts</label>

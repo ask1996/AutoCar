@@ -16,6 +16,14 @@ No build step or dependencies. Open `index.html` in a browser.
 4. Repeat until a car gets through the traffic. **Delete** clears the saved
    brain and starts from scratch.
 
+### Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `S` | Save the leader's brain |
+| `R` | Restart the generation |
+| `←` / `→` | Step one frame back / forward in a paused replay |
+
 ## How it works
 
 - **Sensors** (`sensor.js`): each car casts 5 rays across a 90 degree arc in
