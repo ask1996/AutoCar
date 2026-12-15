@@ -10,6 +10,7 @@ class Car {
         this.acceleration = 0.2;
         this.maxspeed = maxSpeed;
         this.friction = 0.05;
+        this.turnRate = 0.03;
         this.angle = 0;
 
         this.damaged=false;
@@ -128,11 +129,11 @@ class Car {
             const flip = this.speed > 0 ? 1 : -1;
 
             if (this.controls.left) {
-                this.angle += 0.03*flip;
+                this.angle += this.turnRate*flip;
             }
 
             if (this.controls.right) {
-                this.angle -= 0.03*flip;
+                this.angle -= this.turnRate*flip;
             }
         }
         this.x -= Math.sin(this.angle) * this.speed;
