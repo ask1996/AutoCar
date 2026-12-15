@@ -18,6 +18,13 @@ class NeuralNetwork{
         return outputs;
     }
 
+    // Deep copy with no shared arrays, so mutating the copy leaves the
+    // original untouched. Brains are plain data, so a JSON round trip is
+    // enough and also works on brains parsed from storage or files.
+    static clone(network){
+        return JSON.parse(JSON.stringify(network));
+    }
+
     static mutate(network,amount=1){
         network.levels.forEach(level => {
             for(let i=0;i<level.biases.length;i++){

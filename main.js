@@ -110,7 +110,7 @@ function saveCheckpointPreset(){
     presets[trimmed]={
         population:getPopulationSize(),
         mutation:getMutationRate(),
-        brain:JSON.parse(JSON.stringify(bestCar.brain)),
+        brain:NeuralNetwork.clone(bestCar.brain),
         generation:genStats.generation+(generationEnded?0:1),
         distance:Math.max(0,Math.round(START_Y-bestCar.y)),
     };
@@ -498,9 +498,8 @@ function applyBrain(carList){
         return;
     }
     const rate=getMutationRate();
-    const json=JSON.stringify(saved);
     for(let i=0;i<carList.length;i++){
-        carList[i].brain=JSON.parse(json);
+        carList[i].brain=NeuralNetwork.clone(saved);
         if(i!=0){
             NeuralNetwork.mutate(carList[i].brain,rate);
         }
