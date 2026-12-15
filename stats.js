@@ -55,7 +55,8 @@ class GenerationStats {
         }
     }
 
-    // details (optional): { distances: number[], outcomes: {...} } for the
+    // details (optional): { distances: number[], outcomes: {...},
+    // diversity: number } for the
     // whole population. Without it only the leader's distance is stored,
     // which is also all that entries from older versions contain.
     recordGeneration(details) {
@@ -74,6 +75,9 @@ class GenerationStats {
         }
         if (details && details.outcomes) {
             entry.outcomes = { ...details.outcomes };
+        }
+        if (details && Number.isFinite(details.diversity)) {
+            entry.diversity = Math.round(details.diversity * 1000) / 1000;
         }
         this.history.push(entry);
         while (this.history.length > GenerationStats.MAX_HISTORY) {

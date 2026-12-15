@@ -132,3 +132,14 @@ test("the chart draws old and new history entries without errors", () => {
     // background + 2 bars + 1 mean tick
     assert.equal(rects.length, 4);
 });
+
+test("recordGeneration keeps the population diversity to three decimals", () => {
+    const storage = memoryStorage();
+    const GenerationStats = loadStats(storage);
+    const stats = new GenerationStats();
+    stats.recordGeneration({ distances: [1, 2], diversity: 0.123456 });
+    assert.equal(JSON.parse(storage.data.genStats)[0].diversity, 0.123);
+    stats._recorded = false;
+    stats.recordGeneration({ distances: [1, 2], diversity: NaN });
+    assert.equal("diversity" in JSON.parse(storage.data.genStats)[1], false);
+});
