@@ -59,6 +59,9 @@
                 <input type="text" id="courseSeed" value="1" maxlength="20" size="8"
                     title="Seed for the endless course. The same seed always builds the same road"
                     onchange="restartSim()"/>
+                <label title="Endless course only: traffic gets denser and rows come closer together over the first 8000px">
+                    <input type="checkbox" id="courseRamp" onchange="restartSim()"/> Ramp
+                </label>
             </div>
             <div id="evolveControl">
                 <label title="When every car has crashed, breed the next generation from the best cars and restart automatically. The best brain ever seen is saved whenever it improves">
