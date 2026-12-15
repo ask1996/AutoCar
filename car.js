@@ -49,7 +49,10 @@ class Car {
             this.bounds=polygonBounds(this.polygon);
             this.damaged=this.#assessDamage(roadBorders,traffic);
         }
-        if(this.sensor){
+        // A car that is out (crashed, stalled or timed out) no longer moves,
+        // so sensing and running its network would only waste time: with
+        // most of a generation crashed that was most of the work per frame.
+        if(this.sensor && !this.damaged){
             this.sensor.update(roadBorders,traffic);
             if(this.useBrain){
                 const offsets=this.sensor.readings.map(
