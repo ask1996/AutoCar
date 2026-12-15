@@ -26,6 +26,23 @@ No build step or dependencies. Open `index.html` in a browser.
 | `Space` | Pause or resume a replay |
 | `←` / `→` | Step one frame back / forward in a paused replay |
 
+## Training tips
+
+- **Start wide, then narrow.** Early on, use **Explore** (many cars, high
+  mutation) to find any brain that gets past the first traffic. Once one
+  does, Save it and switch to **Exploit** (few cars, low mutation) to
+  polish it without losing what it learned.
+- **Save only real progress.** Save when the leader beats the previous
+  best (the HUD distance and the chart's Best value). Saving a worse run
+  throws away the better brain.
+- **Use checkpoints before experiments.** **+ Checkpoint** stores the
+  sliders and the current leader's brain, so you can try a risky mutation
+  rate and go back if it makes things worse.
+- **Stuck at the same spot?** Raise the mutation rate for a few
+  generations; the population is probably too similar to escape.
+- **Pause to inspect.** Press `P` to freeze the cars and look at the
+  sensor rays and the network diagram at the moment of a crash.
+
 ## How it works
 
 - **Sensors** (`sensor.js`): each car casts 5 rays across a 90 degree arc in
