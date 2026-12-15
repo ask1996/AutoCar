@@ -23,16 +23,23 @@ class TrafficGenerator{
             carHeight=50,
             spawnAhead=1000,
             despawnBehind=600,
+            // Distance over which the course ramps from easy to hard; 0
+            // keeps a steady difficulty (and the exact roads of older
+            // versions for the same seed).
+            rampDistance=0,
         }=options;
         if(maxBlocked<1 || maxBlocked>road.laneCount-1){
             throw new Error("maxBlocked must leave at least one free lane");
+        }
+        if(!(rampDistance>=0)){
+            throw new Error("rampDistance must be 0 or more");
         }
         if(minGap<carHeight || maxGap<minGap){
             throw new Error("Row gaps must be at least one car long and minGap <= maxGap");
         }
         Object.assign(this,{
             road,rng,minGap,maxGap,maxBlocked,speed,
-            carWidth,carHeight,spawnAhead,despawnBehind,
+            carWidth,carHeight,spawnAhead,despawnBehind,rampDistance,
         });
         this.cars=[];
         this.rows=0;
@@ -44,10 +51,31 @@ class TrafficGenerator{
 
     // Lanes to block in one row: a random count in [1, maxBlocked] of
     // distinct lanes, in ascending order.
-    static pickBlockedLanes(laneCount,maxBlocked,rng){
-        const count=randomInt(rng,1,maxBlocked);
+    // With a difficulty in [0, 1] the count is 1 plus one more lane for
+    // each further lane that passes a difficulty-weighted coin flip:
+    // difficulty 0 always blocks one lane, 1 always blocks maxBlocked.
+    static pickBlockedLanes(laneCount,maxBlocked,rng,difficulty=null){
+        const count=difficulty===null
+            ? randomInt(rng,1,maxBlocked)
+            : TrafficGenerator.blockedCount(maxBlocked,difficulty,rng);
         const lanes=Array.from({length:laneCount},(_,i)=>i);
         return shuffled(rng,lanes).slice(0,count).sort((a,b)=>a-b);
+    }
+
+    static blockedCount(maxBlocked,difficulty,rng){
+        let count=1;
+        for(let lane=2;lane<=maxBlocked;lane++){
+            if(rng()<difficulty) count++;
+        }
+        return count;
+    }
+
+    // Difficulty in [0, 1] of a row at `y`: how far it is along the ramp
+    // from the first row. null when the ramp is off.
+    difficultyAt(y){
+        if(!this.rampDistance) return null;
+        const along=(this.firstRowY-y)/this.rampDistance;
+        return Math.max(0,Math.min(1,along));
     }
 
     nextRowY(){
@@ -57,8 +85,9 @@ class TrafficGenerator{
     }
 
     #spawnRow(y){
+        const difficulty=this.difficultyAt(y);
         const lanes=TrafficGenerator.pickBlockedLanes(
-            this.road.laneCount,this.maxBlocked,this.rng
+            this.road.laneCount,this.maxBlocked,this.rng,difficulty
         );
         let rowCar=null;
         for(const lane of lanes){
@@ -76,7 +105,12 @@ class TrafficGenerator{
         }
         this.rows++;
         this.lastRowCar=rowCar;
-        this.nextGap=randomInt(this.rng,this.minGap,this.maxGap);
+        // Harder rows also come closer together: the largest possible gap
+        // shrinks towards minGap as the difficulty rises.
+        const maxGap=difficulty===null
+            ? this.maxGap
+            : Math.round(this.maxGap-(this.maxGap-this.minGap)*difficulty);
+        this.nextGap=randomInt(this.rng,this.minGap,maxGap);
     }
 
     // Call once per simulation step, before the traffic cars are updated.

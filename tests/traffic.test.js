@@ -109,3 +109,45 @@ test("invalid options are rejected", () => {
     assert.throws(() => make("x", { minGap: 10 }), /at least one car long/);
     assert.throws(() => make("x", { minGap: 300, maxGap: 200 }), /minGap <= maxGap/);
 });
+
+test("blockedCount follows the difficulty", () => {
+    const rng = ctx.createRng("count");
+    for (let i = 0; i < 50; i++) {
+        assert.equal(TrafficGenerator.blockedCount(2, 0, rng), 1);
+        assert.equal(TrafficGenerator.blockedCount(2, 1, rng), 2);
+    }
+});
+
+test("difficultyAt ramps from 0 to 1 over rampDistance and is off by default", () => {
+    assert.equal(make("d").difficultyAt(-5000), null);
+    const gen = make("d", { firstRowY: 0, rampDistance: 1000 });
+    assert.equal(gen.difficultyAt(100), 0, "before the first row");
+    assert.equal(gen.difficultyAt(0), 0);
+    assert.equal(gen.difficultyAt(-500), 0.5);
+    assert.equal(gen.difficultyAt(-1000), 1);
+    assert.equal(gen.difficultyAt(-9000), 1, "capped");
+});
+
+test("a ramped course gets denser and tighter further along", () => {
+    const gen = make("ramp", { firstRowY: 0, rampDistance: 6000, minGap: 150, maxGap: 300, despawnBehind: 1e9 });
+    gen.update(-12000);
+    const rows = rowsOf(gen.cars).sort((a, b) => b[0].y - a[0].y);
+    const early = rows.filter(r => r[0].y > -1500);
+    const late = rows.filter(r => r[0].y < -6000);
+    const avg = list => list.reduce((s, r) => s + r.length, 0) / list.length;
+    assert.ok(avg(early) < 1.4, "early rows mostly block one lane: " + avg(early));
+    assert.ok(avg(late) === 2, "past the ramp every row blocks two lanes");
+    const ys = late.map(r => r[0].y);
+    for (let i = 1; i < ys.length; i++) assert.equal(ys[i - 1] - ys[i], 150, "gaps at minGap");
+    for (const row of rows) assert.ok(row.length < 3, "still always passable");
+});
+
+test("a steady course is unchanged by the ramp support", () => {
+    const layout = extra => {
+        const gen = make("steady", extra);
+        gen.update(-4000);
+        return gen.cars.map(c => [c.lane, Math.round(c.y)]);
+    };
+    assert.deepEqual(layout({}), layout({ rampDistance: 0 }));
+    assert.throws(() => make("x", { rampDistance: -1 }), /rampDistance/);
+});
