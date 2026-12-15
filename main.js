@@ -1126,10 +1126,8 @@ function animate(time){
         cars[i].update(road.borders,traffic);
     }
 
-    bestCar=cars.find(
-        c=>c.y==Math.min(
-            ...cars.map(c=>c.y)
-        ));
+    // Furthest car = smallest y (the road scrolls upwards).
+    bestCar=cars.reduce((best,c)=>c.y<best.y?c:best,cars[0]);
 
     const dist=Math.max(0,100-bestCar.y);
     genStats.trackDistance(dist);
