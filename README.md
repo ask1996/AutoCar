@@ -60,7 +60,10 @@ No build step or dependencies. Open `index.html` in a browser.
   saves the best brain if it is a new record, and breeds the next
   generation: the top 5% are copied unchanged (elitism), and every other
   car is a child of two parents chosen by tournament selection, combined by
-  uniform crossover and then mutated. The **Population** and **Mutation**
+  uniform crossover and then mutated. With **Adaptive mut.** ticked, the mutation
+  rate rises while the best distance has not improved for three
+  generations. Each generation's stats also record the population's
+  diversity, and **Export Stats** downloads the history as CSV. The **Population** and **Mutation**
   sliders, and the Explore / Balanced / Exploit presets, tune both modes.
 - **Generation lifecycle**: a generation ends when every car is out. A car
   is out when it crashes, when it makes no forward progress for 300 steps
@@ -73,7 +76,9 @@ No build step or dependencies. Open `index.html` in a browser.
   seed box: each row blocks 1 or 2 of the 3 lanes, so it can always be
   passed, and rows behind every car are removed. The same seed gives the
   same road for every generation; a new seed tests whether a brain
-  generalises or only memorised its course.
+  generalises or only memorised its course. With **Ramp** ticked the endless
+  course starts easy and, over its first 8000px, rows block more lanes and
+  come closer together.
 - **Speed**: the Speed selector (or `+` / `-`) runs up to 16 simulation
   steps per drawn frame. Everything except drawing runs per step, so
   results match 1×.

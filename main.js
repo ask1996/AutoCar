@@ -15,6 +15,9 @@ const STALL_FRAMES=300;
 // auto-evolve (at least one car).
 const ELITE_FRACTION=0.05;
 
+// Distance over which a ramped endless course goes from easy to hard.
+const COURSE_RAMP_DISTANCE=8000;
+
 // A generation ends after this many frames (one minute at 60 fps) even if
 // cars are still driving. Without it a car that gets past all the traffic,
 // or survives an endless course, would keep the generation going forever.
@@ -581,6 +584,11 @@ function getCourse(){
     return el && el.value==="endless" ? "endless" : "classic";
 }
 
+function isCourseRamped(){
+    const el=document.getElementById("courseRamp");
+    return !!(el && el.checked);
+}
+
 function getCourseSeed(){
     const el=document.getElementById("courseSeed");
     const seed=el ? el.value.trim() : "";
@@ -601,6 +609,7 @@ function buildTraffic(){
             firstRowY:START_Y-200,
             carWidth:CAR_WIDTH,
             carHeight:CAR_HEIGHT,
+            rampDistance:isCourseRamped()?COURSE_RAMP_DISTANCE:0,
         });
         return trafficGenerator.update(START_Y);
     }
