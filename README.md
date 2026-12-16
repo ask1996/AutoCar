@@ -26,6 +26,8 @@ No build step or dependencies. Open `index.html` in a browser.
 | `+` / `-` | Speed the simulation up / down (1× to 16×) |
 | `Space` | Pause or resume a replay |
 | `←` / `→` | Step one frame back / forward in a paused replay |
+| `F` | Show or hide the frames / steps per second meter |
+| `?` / `H` | Show or hide the list of shortcuts (`Esc` closes it) |
 
 ## Training tips
 
@@ -46,14 +48,14 @@ No build step or dependencies. Open `index.html` in a browser.
 
 ## How it works
 
-- **Sensors** (`sensor.js`): each car casts 5 rays across a 90 degree arc in
+- **Sensors** (`src/core/sensor.js`): each car casts 5 rays across a 90 degree arc in
   front of it. A reading is how close the nearest road border or traffic car
   is along that ray (0 = nothing, 1 = touching).
-- **Brain** (`network.js`): a feed-forward network with layers `[5, 6, 4]`.
+- **Brain** (`src/core/network.js`): a feed-forward network with layers `[5, 6, 4]`.
   The 5 inputs are the sensor readings; the 4 outputs are forward, left,
   right and reverse. A neuron fires (1) when its weighted input sum is above
   its bias, otherwise it outputs 0.
-- **Evolution** (`app/evolution.js`, `genetics.js`): by default every generation
+- **Evolution** (`src/app/evolution.js`, `src/core/genetics.js`): by default every generation
   spawns N cars from the saved brain, mutated by
   `NeuralNetwork.mutate(brain, rate)`. With **Auto-evolve** on, the end of a
   generation instead ranks every car by the furthest distance it reached,
@@ -75,7 +77,7 @@ No build step or dependencies. Open `index.html` in a browser.
   time limit. Out cars stop moving, sensing and thinking. Each generation
   records the best, mean and median distance and how many cars crashed,
   stalled or timed out.
-- **Courses** (`traffic.js`): **Classic** is a fixed layout of 13 traffic
+- **Courses** (`src/core/traffic.js`): **Classic** is a fixed layout of 13 traffic
   cars. **Endless** generates rows of traffic ahead of the leader from the
   seed box: each row blocks 1 or 2 of the 3 lanes, so it can always be
   passed, and rows behind every car are removed. The same seed gives the
@@ -88,10 +90,10 @@ No build step or dependencies. Open `index.html` in a browser.
 - **Speed**: the Speed selector (or `+` / `-`) runs up to 16 simulation
   steps per drawn frame. Everything except drawing runs per step, so
   results match 1×.
-- **Reproducibility** (`random.js`): networks, mutation, the genetic
+- **Reproducibility** (`src/core/random.js`): networks, mutation, the genetic
   operators and the endless course all take an injectable `rng`;
   `createRng(seed)` makes any of them repeatable.
-- **Physics and collisions** (`car.js`, `utils.js`): cars accelerate, brake,
+- **Physics and collisions** (`src/core/car.js`, `src/core/intersection.js`): cars accelerate, brake,
   and steer with friction. A car is damaged when its polygon intersects a
   road border or another car. Each car keeps an axis-aligned bounding box,
   and collision and sensor checks skip anything whose box is out of reach
@@ -104,44 +106,65 @@ For how a simulation step and a generation flow through these files, see
 
 | File | Purpose |
 | --- | --- |
-| `index.html`, `style.css` | Page layout and controls |
-| `main.js` | Entry point: starting state and the animation loop |
-| `app/config.js` | Simulation constants (start line, car size, limits) |
-| `app/canvas.js` | Canvases, drawing contexts and the road |
-| `app/storage.js` | Safe JSON reads from `localStorage` |
-| `app/settings.js` | Reads sliders, selects and checkboxes |
-| `app/simulation.js` | Creating cars, restarting and one simulation tick |
-| `app/course.js` | Classic and endless course traffic |
-| `app/evolution.js` | Auto-evolve and the hall of fame |
-| `app/bestBrain.js` | Saving, loading and deleting the best brain |
-| `app/brainValidation.js` | Checks a loaded brain fits the network |
-| `app/presets.js` | Built-in and custom presets, checkpoints |
-| `app/checkpointFile.js` | Checkpoint file export and validated import |
-| `app/presetBundle.js` | Export and import of every preset in one file |
-| `app/presetList.js` | The custom preset list in the side panel |
-| `app/replayRecorder.js` | Recording runs and validating replay data |
-| `app/replayPlayer.js` | Replay playback, scrubbing and drawing |
-| `app/replayInput.js` | Clicking and hovering cars in a paused replay |
-| `app/replayFile.js` | Replay export and import |
-| `app/brainFile.js` | Brain export and import |
-| `app/statsActions.js` | Export Stats and Clear Stats |
-| `app/importRouter.js` | Works out which kind of file is being imported |
-| `app/dropImport.js` | Drag-and-drop import of any app file |
-| `app/geometry.js` | Car outlines and point-in-polygon |
-| `app/hud.js` | Heads-up display over the simulation |
-| `app/toast.js` | Status messages |
-| `app/keyboard.js` | Keyboard shortcuts |
-| `car.js` | Car physics, collision and drawing |
-| `sensor.js` | Ray casting |
-| `network.js` | Neural network and mutation |
-| `road.js` | Lanes and road borders |
-| `controls.js` | Keyboard and dummy-traffic controls |
-| `visualizer.js` | Draws the live network on the right-hand canvas |
-| `stats.js` | Per-generation stats, summaries and chart |
-| `utils.js` | Math helpers: `lerp`, segment and polygon intersection, bounding boxes |
-| `random.js` | Seeded random numbers: `createRng`, `randomInt`, `shuffled` |
-| `genetics.js` | Fitness, ranking, tournament selection, crossover, next generation |
-| `traffic.js` | Endless procedural traffic generator |
+| `index.html` | Page layout and controls |
+| `css/base.css` | Page layout, canvases, shared button styles |
+| `css/controls.css` | Training sliders, speed, course and evolve options |
+| `css/presets.css` | Preset buttons and the custom preset list |
+| `css/replay.css` | Replay controls |
+| `css/overlays.css` | Drop overlay and status toast |
+| `css/panels.css` | Session buttons, hall of fame panel, help dialog |
+| `src/main.js` | Entry point: restores settings, creates the starting state, runs the animation loop |
+| `src/core/random.js` | Seeded random numbers: `createRng`, `randomInt`, `shuffled` |
+| `src/core/math.js` | `lerp` |
+| `src/core/bounds.js` | Bounding boxes for the collision broad phase |
+| `src/core/intersection.js` | Segment and polygon intersection |
+| `src/core/color.js` | Colours for weights and activations |
+| `src/core/network.js` | Neural network and mutation |
+| `src/core/sensor.js` | Ray casting |
+| `src/core/road.js` | Lanes and road borders |
+| `src/core/controls.js` | Keyboard and dummy-traffic controls |
+| `src/core/car.js` | Car physics, collision and drawing |
+| `src/core/genetics.js` | Fitness, ranking, tournament selection, crossover, next generation |
+| `src/core/hallOfFame.js` | The best brains kept across generations |
+| `src/core/traffic.js` | Endless procedural traffic generator |
+| `src/core/stats.js` | Per-generation stats, summaries and CSV |
+| `src/core/trainingSummary.js` | Best distance, recent gain and stagnation in one line |
+| `src/core/perfMeter.js` | Frames and simulation steps per second |
+| `src/ui/visualizer.js` | Draws the live network on the right-hand canvas |
+| `src/ui/statsChart.js` | Distance-per-generation chart |
+| `src/ui/perfOverlay.js` | Performance readout (F) |
+| `src/app/config.js` | Simulation constants (start line, car size, limits) |
+| `src/app/canvas.js` | Canvases, drawing contexts and the road |
+| `src/app/storage.js` | Safe JSON reads from `localStorage` |
+| `src/app/download.js` | Saves text as a downloaded file |
+| `src/app/settingsSchema.js` | Every training setting, its range and its share-link name |
+| `src/app/settingsStore.js` | Remembers settings across reloads |
+| `src/app/urlSettings.js` | Share links with settings in the URL |
+| `src/app/settings.js` | Reads sliders, selects and checkboxes |
+| `src/app/toast.js` | Status messages |
+| `src/app/brainValidation.js` | Checks a loaded brain fits the network |
+| `src/app/geometry.js` | Car outlines and point-in-polygon |
+| `src/app/course.js` | Classic and endless course traffic |
+| `src/app/bestBrain.js` | Saving, loading and deleting the best brain |
+| `src/app/evolution.js` | Auto-evolve and the hall of fame |
+| `src/app/simulation.js` | Creating cars, restarting and one simulation tick |
+| `src/app/presets.js` | Built-in and custom presets, checkpoints |
+| `src/app/checkpointFile.js` | Checkpoint file export and validated import |
+| `src/app/presetBundle.js` | Export and import of every preset in one file |
+| `src/app/presetList.js` | The custom preset list in the side panel |
+| `src/app/replayRecorder.js` | Recording runs and validating replay data |
+| `src/app/replayPlayer.js` | Replay playback, scrubbing and drawing |
+| `src/app/replayInput.js` | Clicking and hovering cars in a paused replay |
+| `src/app/replayFile.js` | Replay export and import |
+| `src/app/brainFile.js` | Brain export and import |
+| `src/app/statsActions.js` | Export Stats and Clear Stats |
+| `src/app/sessionFile.js` | Training session export and validated import |
+| `src/app/hallOfFamePanel.js` | Hall of fame list with Use buttons |
+| `src/app/helpOverlay.js` | Keyboard shortcut list and help dialog |
+| `src/app/importRouter.js` | Works out which kind of file is being imported |
+| `src/app/dropImport.js` | Drag-and-drop import of any app file |
+| `src/app/hud.js` | Heads-up display over the simulation |
+| `src/app/keyboard.js` | Keyboard shortcuts |
 
 ## Tests
 
@@ -162,10 +185,52 @@ Every custom preset row has a ⤓ button that downloads it as `checkpoint-<name>
 
 Files are validated before anything is stored: slider values must be inside the slider ranges and the brain must match the network's layer sizes with finite weights. The plain **Import** button (bare brain file) runs the same brain check.
 
-You can also drag any of the three JSON files onto the page instead of picking the right button. The file is routed by what is inside it, not its name: a typed checkpoint envelope goes to the preset list, an array of frames becomes the current replay, and an object with `levels` is treated as a brain. Several files can be dropped at once; presets and the replay are added first, and a brain asks for confirmation last because applying it reloads the page. Anything that fails validation is listed by filename in one message.
+You can also drag any of the JSON files onto the page instead of picking the right button. The file is routed by what is inside it, not its name: a typed checkpoint envelope goes to the preset list, an array of frames becomes the current replay, and an object with `levels` is treated as a brain. Several files can be dropped at once; presets and the replay are added first, and a brain asks for confirmation last because applying it reloads the page. Anything that fails validation is listed by filename in one message.
 
 ## Preset bundles
 
 **Export All** under Presets downloads every custom preset and checkpoint as one `presets-YYYY-MM-DD.json` file. Import it with **Import File** or by dropping it on the page; both paths unpack it the same way.
 
 A bundle is its own file type (`self-driving-car/preset-bundle`, version 1) whose `presets` array holds ordinary version 1 checkpoint objects, so every entry goes through exactly the same validation as a single checkpoint file. Entries are checked one by one: a broken entry (out-of-range slider, a brain from a different network) is reported by its position and name and skipped, and the valid ones are still added. All valid entries are written in one step, nothing is overwritten (taken names get a ` (2)` suffix, including duplicates inside the bundle), and nothing is applied, so the saved brain and the current run are left alone.
+
+## Remembered settings and share links
+
+Every training control (population, mutation, speed, course, seed, ramp,
+new road each generation, auto-evolve, adaptive mutation and ghosts) is
+saved in `localStorage` when it changes and restored on the next visit.
+
+**Share Settings** copies a link such as
+`index.html?pop=80&mut=0.15&course=endless&seed=highway&auto=1`. Opening it
+applies those settings on top of the remembered ones. Values are checked
+against the slider ranges and allowed choices, so a bad or hand-edited link
+is ignored rather than breaking the page.
+
+| Query | Setting |
+| --- | --- |
+| `pop` | Population (20 to 200, steps of 10) |
+| `mut` | Mutation rate (0 to 1) |
+| `speed` | Simulation speed (1, 2, 4, 8 or 16) |
+| `course` | `classic` or `endless` |
+| `seed` | Endless course seed |
+| `ramp`, `rotate`, `auto`, `adapt` | Checkboxes, `1` or `0` |
+| `ghosts` | Cars recorded for replay (0 to 20) |
+
+## Training sessions
+
+**Export Session** downloads `session-YYYY-MM-DD.json` with everything
+this browser has learned: the saved brain and its distance, the hall of
+fame, the generation history, custom presets and checkpoints, and the
+training settings. **Import Session** (or dropping the file on the page,
+on its own) asks for confirmation, replaces all of it and reloads.
+
+Each part is validated separately. A brain from a different network, a
+broken hall of fame entry or an out-of-range preset is listed and skipped;
+the rest is still restored.
+
+## Hall of fame panel
+
+The **Hall of fame** panel lists the brains auto-evolve has kept, best
+first. **Use** makes that brain the saved brain and restarts from it. The
+line above the list summarises training: the best distance and its
+generation, the change over the last 10 generations and how many
+generations the best has stood.
