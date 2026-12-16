@@ -9,6 +9,7 @@
         <link rel="stylesheet" href="css/presets.css"/>
         <link rel="stylesheet" href="css/replay.css"/>
         <link rel="stylesheet" href="css/overlays.css"/>
+        <link rel="stylesheet" href="css/panels.css"/>
     </head>
     <body>
         <canvas id="carCanvas" role="img" aria-label="Road with the training cars and traffic"></canvas>
@@ -20,6 +21,11 @@
             <button onclick="downloadBrain()" title="Download brain weights as JSON">Export</button>
             <button onclick="document.getElementById('brainUpload').click()" title="Load brain weights from JSON file">Import</button>
             <input type="file" id="brainUpload" accept=".json" style="display:none" onchange="loadBrainFromFile(event)"/>
+            <div id="sessionControl">
+                <button onclick="downloadSession()" title="Download everything this browser has learned: saved brain, hall of fame, history, presets and settings">Export Session</button>
+                <button onclick="document.getElementById('sessionUpload').click()" title="Replace this browser's training state with a session file. The page reloads">Import Session</button>
+                <input type="file" id="sessionUpload" accept=".json" style="display:none" onchange="loadSessionFromFile(event)"/>
+            </div>
             <div id="mutationControl">
                 <label for="mutationRate">Mutation</label>
                 <input type="range" id="mutationRate" min="0" max="1" step="0.01" value="0.1"
@@ -79,7 +85,16 @@
                 </label>
                 <span id="bestDistance" title="Furthest distance of the saved brain">Best: –</span>
             </div>
+            <div id="hallOfFamePanel">
+                <label>Hall of fame</label>
+                <div id="trainingSummary" aria-live="polite"></div>
+                <div id="hallOfFameList"></div>
+            </div>
             <button onclick="restartSim()" title="Respawn cars with current mutation rate (R)">Restart</button>
+            <div id="utilityControl">
+                <button onclick="copySettingsLink()" title="Copy a link that opens the simulator with the current settings">Share Settings</button>
+                <button onclick="toggleHelp()" title="Keyboard shortcuts (?)">Help</button>
+            </div>
             <div id="replayControl">
                 <div id="packControl">
                     <label for="replayPackSize">Ghosts</label>
@@ -100,6 +115,13 @@
         <canvas id="networkCanvas" role="img" aria-label="Neural network of the leading car and distance per generation chart"></canvas>
         <div id="dropOverlay"><div>Drop a brain, replay, checkpoint or preset bundle .json</div></div>
         <div id="importToast" role="status" aria-live="polite"></div>
+        <div id="helpOverlay" role="dialog" aria-label="Keyboard shortcuts" aria-hidden="true" onclick="if(event.target===this) setHelpOpen(false)">
+            <div>
+                <h2>Keyboard shortcuts</h2>
+                <dl id="shortcutList"></dl>
+                <button onclick="setHelpOpen(false)">Close</button>
+            </div>
+        </div>
         <script src="src/core/random.js"></script>
         <script src="src/core/math.js"></script>
         <script src="src/core/bounds.js"></script>
@@ -114,12 +136,18 @@
         <script src="src/core/hallOfFame.js"></script>
         <script src="src/core/traffic.js"></script>
         <script src="src/core/stats.js"></script>
+        <script src="src/core/trainingSummary.js"></script>
+        <script src="src/core/perfMeter.js"></script>
         <script src="src/ui/visualizer.js"></script>
         <script src="src/ui/statsChart.js"></script>
+        <script src="src/ui/perfOverlay.js"></script>
         <script src="src/app/config.js"></script>
         <script src="src/app/canvas.js"></script>
         <script src="src/app/storage.js"></script>
         <script src="src/app/download.js"></script>
+        <script src="src/app/settingsSchema.js"></script>
+        <script src="src/app/settingsStore.js"></script>
+        <script src="src/app/urlSettings.js"></script>
         <script src="src/app/settings.js"></script>
         <script src="src/app/toast.js"></script>
         <script src="src/app/brainValidation.js"></script>
@@ -138,6 +166,9 @@
         <script src="src/app/replayFile.js"></script>
         <script src="src/app/brainFile.js"></script>
         <script src="src/app/statsActions.js"></script>
+        <script src="src/app/sessionFile.js"></script>
+        <script src="src/app/hallOfFamePanel.js"></script>
+        <script src="src/app/helpOverlay.js"></script>
         <script src="src/app/importRouter.js"></script>
         <script src="src/app/dropImport.js"></script>
         <script src="src/app/hud.js"></script>

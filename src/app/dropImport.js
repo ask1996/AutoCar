@@ -21,7 +21,7 @@ async function handleDroppedFiles(fileList){
     }
     const result=importDroppedTexts(read);
     result.errors=readErrors.concat(result.errors);
-    if(result.brain==="applied"){
+    if(result.brain==="applied" || result.session==="applied"){
         location.reload();
         return result;
     }

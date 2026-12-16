@@ -1,6 +1,7 @@
 // Keyboard shortcuts.
 
-// S = Save, R = Restart, P = pause training, Space = pause the replay.
+// S = Save, R = Restart, P = pause training, Space = pause the replay,
+// F = performance meter, ? or H = help (the full list is in helpOverlay.js).
 // Ignored while typing in a field or with a
 // modifier held, so Ctrl+S / Ctrl+R keep their browser meaning.
 document.addEventListener("keydown",(event)=>{
@@ -8,7 +9,16 @@ document.addEventListener("keydown",(event)=>{
     const tag=event.target && event.target.tagName;
     if(tag==="INPUT" || tag==="TEXTAREA" || tag==="SELECT") return;
     const key=event.key.toLowerCase();
-    if(key==="s"){
+    if(key==="escape" && isHelpOpen()){
+        event.preventDefault();
+        setHelpOpen(false);
+    }else if(key==="?" || key==="h"){
+        event.preventDefault();
+        toggleHelp();
+    }else if(key==="f"){
+        event.preventDefault();
+        togglePerfMeter();
+    }else if(key==="s"){
         event.preventDefault();
         save();
     }else if(key==="r"){

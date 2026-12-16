@@ -1,0 +1,106 @@
+/* Session buttons, hall of fame panel, share/help buttons and the
+   keyboard help dialog. */
+
+#sessionControl,
+#utilityControl{
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin: 2px;
+}
+
+#sessionControl button,
+#utilityControl button{
+    font-size: 11px;
+}
+
+#hallOfFamePanel{
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    background: rgba(0,0,0,0.15);
+    border-radius: 5px;
+    padding: 4px 5px 6px;
+    margin: 2px;
+    width: 120px;
+    font-size: 11px;
+    font-family: monospace;
+    color: #222;
+}
+
+#hallOfFamePanel label{
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 2px;
+}
+
+#trainingSummary{
+    font-size: 10px;
+    color: #333;
+    margin-bottom: 4px;
+    text-align: center;
+}
+
+.hallOfFameRow{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+}
+
+.hallOfFameRow button{
+    font-size: 10px;
+    padding: 0 4px;
+}
+
+.hallOfFameEmpty{
+    font-size: 10px;
+    color: #555;
+    text-align: center;
+}
+
+#helpOverlay{
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.45);
+    z-index: 12;
+}
+
+#helpOverlay.visible{
+    display: flex;
+}
+
+#helpOverlay > div{
+    background: #222;
+    color: white;
+    font-family: monospace;
+    padding: 16px 20px;
+    border-radius: 8px;
+    min-width: 280px;
+}
+
+#helpOverlay h2{
+    margin: 0 0 10px;
+    font-size: 15px;
+}
+
+#shortcutList{
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 14px;
+    margin: 0 0 12px;
+    font-size: 13px;
+}
+
+#shortcutList dt{
+    color: #ffd54f;
+    font-weight: bold;
+}
+
+#shortcutList dd{
+    margin: 0;
+}

@@ -10,5 +10,6 @@ function downloadStats(){
 
 function clearStats(){
     genStats.clearHistory();
+    renderHallOfFamePanel();
     showToast("Generation history cleared.");
 }
