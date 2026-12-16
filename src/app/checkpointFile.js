@@ -33,13 +33,7 @@ function downloadCustomPreset(name){
     const preset=getCustomPresets()[name];
     if(!preset) return;
     const data=JSON.stringify(buildCheckpointFile(name,preset),null,2);
-    const blob=new Blob([data],{type:"application/json"});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
-    a.href=url;
-    a.download=checkpointFileName(name);
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadTextFile(checkpointFileName(name),data);
 }
 
 function sliderRange(id,fallbackMin,fallbackMax){
