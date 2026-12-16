@@ -14,11 +14,18 @@ JavaScript files loaded by `index.html`, no framework and no build step.
 ## Code layout
 
 Each file defines globals that later files use, so the `<script>` order in
-`index.html` matters: helpers (`utils.js`, `network.js`, `sensor.js`) load
-before the classes that use them, the `app/` scripts come next, and
-`main.js` loads last. Put new UI or app features in their own file under
-`app/` and add its `<script>` tag before `main.js`. See the table
-in the README for what each file does.
+`index.html` matters:
+
+- `src/core/` holds the simulation (car, sensor, network, genetics,
+  traffic, stats) and must not touch the page.
+- `src/ui/` holds canvas drawing helpers.
+- `src/app/` holds page features. Put each new feature in its own file
+  here, keep its logic in plain functions that tests can call, and add its
+  `<script>` tag before `src/main.js`.
+- `src/main.js` loads last and is the only script that runs code at load.
+- Styles go in `css/`, one file per area of the page.
+
+See the table in the README for what each file does.
 
 ## Guidelines
 

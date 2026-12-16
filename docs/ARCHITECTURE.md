@@ -1,16 +1,24 @@
 # Architecture
 
-How one training step and one generation flow through the code. File
-names refer to the scripts loaded by `index.html`, in this order:
-`random.js`, `visualizer.js`, `network.js`, `sensor.js`, `utils.js`,
-`road.js`, `controls.js`, `car.js`, `genetics.js`, `traffic.js`,
-`stats.js`, then the `app/*.js` scripts (UI, presets, replay, import and
-export; see the README table) and finally `main.js`, which creates the
-starting state and starts the loop. Each defines globals used by the ones
-after it; the `app/` scripts only declare functions and constants, so they
-can be loaded in tests without a running game.
+How one training step and one generation flow through the code. Scripts
+are plain browser scripts loaded by `index.html` in this order:
 
-## One simulation step (`stepSimulation` in `app/simulation.js`)
+1. `src/core/`: the simulation itself, with no page access except
+   `localStorage` in `stats.js`: random numbers, geometry helpers, the
+   network, sensor, road, controls, car, genetics, hall of fame, traffic,
+   stats, training summary and performance meter.
+2. `src/ui/`: canvas drawing that is not part of a car (network
+   visualizer, stats chart, performance readout).
+3. `src/app/`: the page: settings, presets, files, replay, panels and
+   keyboard. These only declare functions and constants.
+4. `src/main.js`: restores settings, creates the first generation and
+   starts the loop.
+
+Each script defines globals used by the ones after it. Because nothing
+before `main.js` runs at load time, tests can load any of them into a Node
+`vm` context without a running game.
+
+## One simulation step (`stepSimulation` in `src/app/simulation.js`)
 
 1. **Traffic upkeep.** On the endless course,
    `TrafficGenerator.update(leaderY, rearY)` spawns rows up to
@@ -49,7 +57,7 @@ replaying), then draws once.
 | No progress for 300 steps | `Car.checkStall` | `true` | `"stalled"` |
 | Generation time limit | `stepSimulation` | `true` | `"timeout"` |
 
-## Evolution (`genetics.js`)
+## Evolution (`src/core/genetics.js`)
 
 `evolveNextGeneration` builds `{ brain, fitness }` entries, where fitness
 is `Genetics.fitnessOf(car, START_Y)`: the furthest distance the car ever
@@ -92,7 +100,7 @@ corrupted value falls back to a default instead of breaking the page.
 ## Randomness
 
 Everything random takes an `rng` with the `Math.random` contract.
-`createRng(seed)` (`random.js`) returns a seeded one. The endless course
+`createRng(seed)` (`src/core/random.js`) returns a seeded one. The endless course
 always uses the seed from the Course box; training itself uses
 `Math.random` unless a caller passes a seeded rng.
 

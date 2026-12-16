@@ -1,6 +1,6 @@
 // Parses every game script listed in index.html, in page order, and fails
 // on a syntax error. Catches typos in files the unit tests do not load
-// (main.js, visualizer.js) without needing a browser.
+// (src/main.js, src/ui/visualizer.js) without needing a browser.
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
