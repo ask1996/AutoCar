@@ -4,9 +4,13 @@ How one training step and one generation flow through the code. File
 names refer to the scripts loaded by `index.html`, in this order:
 `random.js`, `visualizer.js`, `network.js`, `sensor.js`, `utils.js`,
 `road.js`, `controls.js`, `car.js`, `genetics.js`, `traffic.js`,
-`stats.js`, `main.js`. Each defines globals used by the ones after it.
+`stats.js`, then the `app/*.js` scripts (UI, presets, replay, import and
+export; see the README table) and finally `main.js`, which creates the
+starting state and starts the loop. Each defines globals used by the ones
+after it; the `app/` scripts only declare functions and constants, so they
+can be loaded in tests without a running game.
 
-## One simulation step (`stepSimulation` in `main.js`)
+## One simulation step (`stepSimulation` in `app/simulation.js`)
 
 1. **Traffic upkeep.** On the endless course,
    `TrafficGenerator.update(leaderY, rearY)` spawns rows up to

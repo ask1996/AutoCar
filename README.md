@@ -53,7 +53,7 @@ No build step or dependencies. Open `index.html` in a browser.
   The 5 inputs are the sensor readings; the 4 outputs are forward, left,
   right and reverse. A neuron fires (1) when its weighted input sum is above
   its bias, otherwise it outputs 0.
-- **Evolution** (`main.js`, `genetics.js`): by default every generation
+- **Evolution** (`app/evolution.js`, `genetics.js`): by default every generation
   spawns N cars from the saved brain, mutated by
   `NeuralNetwork.mutate(brain, rate)`. With **Auto-evolve** on, the end of a
   generation instead ranks every car by the furthest distance it reached,
@@ -105,7 +105,32 @@ For how a simulation step and a generation flow through these files, see
 | File | Purpose |
 | --- | --- |
 | `index.html`, `style.css` | Page layout and controls |
-| `main.js` | Game loop, generations, presets, replay and import/export |
+| `main.js` | Entry point: starting state and the animation loop |
+| `app/config.js` | Simulation constants (start line, car size, limits) |
+| `app/canvas.js` | Canvases, drawing contexts and the road |
+| `app/storage.js` | Safe JSON reads from `localStorage` |
+| `app/settings.js` | Reads sliders, selects and checkboxes |
+| `app/simulation.js` | Creating cars, restarting and one simulation tick |
+| `app/course.js` | Classic and endless course traffic |
+| `app/evolution.js` | Auto-evolve and the hall of fame |
+| `app/bestBrain.js` | Saving, loading and deleting the best brain |
+| `app/brainValidation.js` | Checks a loaded brain fits the network |
+| `app/presets.js` | Built-in and custom presets, checkpoints |
+| `app/checkpointFile.js` | Checkpoint file export and validated import |
+| `app/presetBundle.js` | Export and import of every preset in one file |
+| `app/presetList.js` | The custom preset list in the side panel |
+| `app/replayRecorder.js` | Recording runs and validating replay data |
+| `app/replayPlayer.js` | Replay playback, scrubbing and drawing |
+| `app/replayInput.js` | Clicking and hovering cars in a paused replay |
+| `app/replayFile.js` | Replay export and import |
+| `app/brainFile.js` | Brain export and import |
+| `app/statsActions.js` | Export Stats and Clear Stats |
+| `app/importRouter.js` | Works out which kind of file is being imported |
+| `app/dropImport.js` | Drag-and-drop import of any app file |
+| `app/geometry.js` | Car outlines and point-in-polygon |
+| `app/hud.js` | Heads-up display over the simulation |
+| `app/toast.js` | Status messages |
+| `app/keyboard.js` | Keyboard shortcuts |
 | `car.js` | Car physics, collision and drawing |
 | `sensor.js` | Ray casting |
 | `network.js` | Neural network and mutation |

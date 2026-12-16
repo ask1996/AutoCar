@@ -15,7 +15,9 @@ JavaScript files loaded by `index.html`, no framework and no build step.
 
 Each file defines globals that later files use, so the `<script>` order in
 `index.html` matters: helpers (`utils.js`, `network.js`, `sensor.js`) load
-before the classes that use them, and `main.js` loads last. See the table
+before the classes that use them, the `app/` scripts come next, and
+`main.js` loads last. Put new UI or app features in their own file under
+`app/` and add its `<script>` tag before `main.js`. See the table
 in the README for what each file does.
 
 ## Guidelines
