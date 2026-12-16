@@ -3,13 +3,7 @@
 function downloadReplay(){
     if(!lastRunFrames || lastRunFrames.length===0) return;
     const data=JSON.stringify(lastRunFrames);
-    const blob=new Blob([data],{type:"application/json"});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
-    a.href=url;
-    a.download="replay-gen"+genStats.generation+".json";
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadTextFile("replay-gen"+genStats.generation+".json",data);
 }
 
 // Validates a replay array and makes it the current replay, with the same

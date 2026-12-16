@@ -25,13 +25,7 @@ function downloadAllPresets(){
     const presets=getCustomPresets();
     if(Object.keys(presets).length===0) return;
     const data=JSON.stringify(buildPresetBundle(presets),null,2);
-    const blob=new Blob([data],{type:"application/json"});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
-    a.href=url;
-    a.download=presetBundleFileName();
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadTextFile(presetBundleFileName(),data);
 }
 
 // Validates every entry on its own: one broken preset (hand-edited, or a brain
