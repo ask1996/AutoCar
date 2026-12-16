@@ -12,6 +12,9 @@ function importBrainText(text){
     if(brain && brain.type===CHECKPOINT_FILE_TYPE){
         throw new Error("this is a checkpoint file. Use Import File under Presets instead");
     }
+    if(brain && brain.type===SESSION_FILE_TYPE){
+        throw new Error("this is a training session. Use Import Session instead");
+    }
     if(brain && brain.type===BUNDLE_FILE_TYPE){
         throw new Error("this is a preset bundle. Use Import File under Presets instead");
     }

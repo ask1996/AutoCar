@@ -1,24 +1,25 @@
 // Decides what kind of file the app is looking at and imports a batch of
 // them. No DOM wiring here; dropImport.js and presetList.js call into it.
 
-// The app writes three kinds of JSON and each has its own Import button. A file
+// The app writes several kinds of JSON and each has its own Import button. A file
 // dropped anywhere on the page is routed by what is inside it, not by its name
 // (people rename downloads), using the same validators the buttons use.
 
-// "checkpoint" | "bundle" | "brain" | "replay" | null, from the parsed JSON alone. This
+// "session" | "checkpoint" | "bundle" | "brain" | "replay" | null, from the parsed JSON alone. This
 // only decides where a file goes; the importer it is routed to still validates
 // every field, so a file that is shaped right but broken still gets a precise
 // error from the right place.
 function classifyImportData(data){
     if(Array.isArray(data)) return "replay";
     if(!data || typeof data!=="object") return null;
+    if(data.type===SESSION_FILE_TYPE) return "session";
     if(data.type===CHECKPOINT_FILE_TYPE) return "checkpoint";
     if(data.type===BUNDLE_FILE_TYPE) return "bundle";
     if(Array.isArray(data.levels)) return "brain";
     return null;
 }
 
-const IMPORT_KIND_LABEL={checkpoint:"checkpoint",bundle:"preset bundle",brain:"brain",replay:"replay"};
+const IMPORT_KIND_LABEL={session:"training session",checkpoint:"checkpoint",bundle:"preset bundle",brain:"brain",replay:"replay"};
 
 // Imports a batch of {name,text} files. Checkpoints and the replay are applied
 // first because they don't need a reload; a brain is applied last, after a
@@ -26,7 +27,20 @@ const IMPORT_KIND_LABEL={checkpoint:"checkpoint",bundle:"preset bundle",brain:"b
 // {added:[], replay:null|frames, brain:"applied"|"declined"|null, errors:[]}
 // so the caller (and the tests) can see exactly what happened.
 function importDroppedTexts(files){
-    const result={added:[],replay:null,brain:null,errors:[]};
+    const result={added:[],replay:null,brain:null,session:null,errors:[]};
+    // A session replaces everything else, so it is only accepted on its own.
+    if(files.length===1){
+        let data=null;
+        try{ data=JSON.parse(files[0].text); }catch(err){ /* reported below */ }
+        if(classifyImportData(data)==="session"){
+            try{
+                result.session=importSessionText(files[0].text) ? "applied" : "declined";
+            }catch(err){
+                result.errors.push(files[0].name+": "+err.message);
+            }
+            return result;
+        }
+    }
     const brains=[];
     let replayFile=null;
 
@@ -61,8 +75,10 @@ function importDroppedTexts(files){
             replayFile=file;
         }else if(kind==="brain"){
             brains.push(file);
+        }else if(kind==="session"){
+            result.errors.push(file.name+": skipped, drop a session file on its own");
         }else{
-            result.errors.push(file.name+": not a brain, replay, checkpoint or preset bundle file from this app");
+            result.errors.push(file.name+": not a brain, replay, checkpoint, preset bundle or session file from this app");
         }
     }
 
@@ -103,5 +119,6 @@ function describeImportResult(result){
     if(result.added.length>0) parts.push(describeBundleAdded(result.added));
     if(result.replay!==null) parts.push("Loaded replay ("+result.replay+" frames)");
     if(result.brain==="declined") parts.push("Brain not changed");
+    if(result.session==="declined") parts.push("Session not imported");
     return parts.join(" \u00b7 ");
 }

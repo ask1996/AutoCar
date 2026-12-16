@@ -89,6 +89,7 @@ function stepSimulation(){
             diversity:Genetics.diversity(cars.map(car=>car.brain),{samples:100}),
         });
         lastRunFrames=currentRunFrames;
+        renderHallOfFamePanel();
         const replayBtn=document.getElementById("replayBtn");
         if(replayBtn) replayBtn.disabled=false;
         const scrub=document.getElementById("replayScrub");

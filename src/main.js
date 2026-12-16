@@ -2,6 +2,11 @@
 // functions and constants; this file creates the starting state and starts
 // the animation loop.
 
+// Saved and shared-link settings go into the controls before anything
+// reads them (the population size decides how many cars are created).
+restoreSettings();
+watchSettingChanges();
+
 let cars=generateCars(getPopulationSize());
 let bestCar=cars[0];
 applyBrain(cars);
@@ -35,6 +40,15 @@ let generationFrame=0;
 let effectiveMutationRate=null;
 
 let hallOfFame=loadHallOfFame();
+renderHallOfFamePanel();
+
+// Frames and steps per second; F shows the readout.
+const perfMeter=new PerfMeter();
+let showPerf=false;
+function togglePerfMeter(){
+    showPerf=!showPerf;
+    perfMeter.reset();
+}
 
 animate();
 
@@ -45,10 +59,11 @@ function animate(time){
         return;
     }
 
+    let steps=0;
     if(!trainingPaused){
         // Fast-forward: physics, recording and evolution all run per step;
         // only the drawing below is once per frame.
-        const steps=getSimSpeed();
+        steps=getSimSpeed();
         for(let i=0;i<steps;i++){
             stepSimulation();
         }
@@ -71,6 +86,8 @@ function animate(time){
     carCtx.restore();
 
     drawHUD(time);
+    perfMeter.tick(time,steps);
+    if(showPerf) drawPerfOverlay(carCtx,perfMeter);
 
     networkCtx.lineDashOffset=-time/50;
     Visualizer.drawNetwork(networkCtx,bestCar.brain);

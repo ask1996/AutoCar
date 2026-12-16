@@ -4,7 +4,7 @@ const { load, lookup } = require("./load");
 
 const ctx = load(
     "src/core/random.js", "src/core/math.js", "src/core/bounds.js", "src/core/intersection.js", "src/core/color.js", "src/core/network.js",
-    "src/app/brainValidation.js", "src/app/checkpointFile.js", "src/app/presetBundle.js", "src/app/importRouter.js"
+    "src/app/brainValidation.js", "src/app/checkpointFile.js", "src/app/presetBundle.js", "src/app/sessionFile.js", "src/app/importRouter.js"
 );
 // sliderRange() reads the slider limits from the page; with no page it
 // falls back to the defaults (population 20-200, mutation 0-1).

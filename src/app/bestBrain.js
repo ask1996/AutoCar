@@ -29,6 +29,7 @@ function updateBestDistanceLabel(){
     const best=getSavedBestDistance();
     el.textContent="Best: "+(best>0 ? Math.round(best)+"px" : "–")+
         (hallOfFame.length ? "  HoF "+hallOfFame.length : "");
+    renderHallOfFamePanel();
 }
 
 // Saves `brain` as the best brain if it went further than the saved one.
