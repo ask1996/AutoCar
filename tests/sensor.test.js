@@ -98,3 +98,32 @@ test("culling far traffic never changes a reading", () => {
         });
     }
 });
+
+// A stand-in 2D context that records the lines drawn.
+function recordingCtx() {
+    const lines = [];
+    return {
+        lines,
+        beginPath() {},
+        moveTo(x, y) { this.from = { x, y }; },
+        lineTo(x, y) { lines.push([this.from, { x, y }]); },
+        stroke() {},
+    };
+}
+
+test("a sensor that has not cast its rays yet draws nothing instead of throwing", () => {
+    // Auto-evolve can restart the cars on the last step of a frame, so a
+    // brand-new car is drawn before its first update.
+    const sensor = new Sensor(car);
+    const ctx = recordingCtx();
+    assert.doesNotThrow(() => sensor.draw(ctx));
+    assert.equal(ctx.lines.length, 0);
+});
+
+test("after an update every ray is drawn as a lit and a dark segment", () => {
+    const sensor = new Sensor(car);
+    sensor.update([], []);
+    const ctx = recordingCtx();
+    sensor.draw(ctx);
+    assert.equal(ctx.lines.length, sensor.rayCount * 2);
+});

@@ -99,9 +99,12 @@ class Sensor{
     }
 
     // Each ray is drawn yellow up to what it hit and black beyond that,
-    // so the hit point is where the colour changes.
+    // so the hit point is where the colour changes. Loops over the rays
+    // actually cast: a car created by a restart (auto-evolve ends a
+    // generation on the last step of a frame) is drawn before its first
+    // update, when there are no rays yet, and draws none.
     draw(ctx){
-        for(let i=0;i<this.rayCount;i++){
+        for(let i=0;i<this.rays.length;i++){
             const [start,end]=this.rays[i];
             const hit=this.readings[i] || end;
             Sensor.#drawLine(ctx,start,hit,"yellow");
