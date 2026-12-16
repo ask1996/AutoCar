@@ -20,7 +20,7 @@ function fakeDocument() {
 
 function loadControls(document) {
     const context = vm.createContext({ document });
-    const code = fs.readFileSync(path.join(__dirname, "..", "controls.js"), "utf8");
+    const code = fs.readFileSync(path.join(__dirname, "..", "src/core/controls.js"), "utf8");
     vm.runInContext(code, context);
     return vm.runInContext("Controls", context);
 }

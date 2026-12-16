@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { load } = require("./load");
 
-const ctx = load("app/geometry.js");
+const ctx = load("src/app/geometry.js");
 const { polygonAt, pointInPolygon, drawPolygon } = ctx;
 
 const close = (a, b) => Math.abs(a - b) < 1e-9;

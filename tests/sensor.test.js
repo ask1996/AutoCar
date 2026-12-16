@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { load, lookup } = require("./load");
 
-const Sensor = lookup(load("utils.js", "sensor.js"), "Sensor");
+const Sensor = lookup(load("src/core/math.js", "src/core/bounds.js", "src/core/intersection.js", "src/core/color.js", "src/core/sensor.js"), "Sensor");
 
 // A minimal stand-in for a car: the sensor only reads x, y and angle.
 const car = { x: 0, y: 0, angle: 0 };
@@ -75,7 +75,7 @@ function bruteForceReading(utils, ray, borders, traffic) {
 }
 
 test("culling far traffic never changes a reading", () => {
-    const sctx = load("random.js", "utils.js", "sensor.js");
+    const sctx = load("src/core/random.js", "src/core/math.js", "src/core/bounds.js", "src/core/intersection.js", "src/core/color.js", "src/core/sensor.js");
     const SensorClass = lookup(sctx, "Sensor");
     const rng = sctx.createRng("sensor-cull");
     for (let trial = 0; trial < 200; trial++) {

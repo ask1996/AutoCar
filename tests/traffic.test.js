@@ -3,8 +3,8 @@ const assert = require("node:assert/strict");
 const { load, lookup } = require("./load");
 
 const ctx = load(
-    "random.js", "utils.js", "network.js", "sensor.js",
-    "controls.js", "car.js", "road.js", "traffic.js"
+    "src/core/random.js", "src/core/math.js", "src/core/bounds.js", "src/core/intersection.js", "src/core/color.js", "src/core/network.js", "src/core/sensor.js",
+    "src/core/controls.js", "src/core/car.js", "src/core/road.js", "src/core/traffic.js"
 );
 const TrafficGenerator = lookup(ctx, "TrafficGenerator");
 const Road = lookup(ctx, "Road");

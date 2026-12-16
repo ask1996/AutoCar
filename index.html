@@ -4,7 +4,11 @@
         <meta charset="utf-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title>Self Driving Car</title>
-        <link rel="stylesheet" href="style.css"/>
+        <link rel="stylesheet" href="css/base.css"/>
+        <link rel="stylesheet" href="css/controls.css"/>
+        <link rel="stylesheet" href="css/presets.css"/>
+        <link rel="stylesheet" href="css/replay.css"/>
+        <link rel="stylesheet" href="css/overlays.css"/>
     </head>
     <body>
         <canvas id="carCanvas" role="img" aria-label="Road with the training cars and traffic"></canvas>
@@ -96,42 +100,47 @@
         <canvas id="networkCanvas" role="img" aria-label="Neural network of the leading car and distance per generation chart"></canvas>
         <div id="dropOverlay"><div>Drop a brain, replay, checkpoint or preset bundle .json</div></div>
         <div id="importToast" role="status" aria-live="polite"></div>
-        <script src="random.js"></script>
-        <script src="visualizer.js"></script>
-        <script src="network.js"></script>
-        <script src="sensor.js"></script>
-        <script src="utils.js"></script>
-        <script src="road.js"></script>
-        <script src="controls.js"></script>
-        <script src="car.js"></script>
-        <script src="genetics.js"></script>
-        <script src="traffic.js"></script>
-        <script src="stats.js"></script>
-        <script src="app/config.js"></script>
-        <script src="app/canvas.js"></script>
-        <script src="app/storage.js"></script>
-        <script src="app/settings.js"></script>
-        <script src="app/toast.js"></script>
-        <script src="app/brainValidation.js"></script>
-        <script src="app/geometry.js"></script>
-        <script src="app/course.js"></script>
-        <script src="app/bestBrain.js"></script>
-        <script src="app/evolution.js"></script>
-        <script src="app/simulation.js"></script>
-        <script src="app/presets.js"></script>
-        <script src="app/checkpointFile.js"></script>
-        <script src="app/presetBundle.js"></script>
-        <script src="app/presetList.js"></script>
-        <script src="app/replayRecorder.js"></script>
-        <script src="app/replayPlayer.js"></script>
-        <script src="app/replayInput.js"></script>
-        <script src="app/replayFile.js"></script>
-        <script src="app/brainFile.js"></script>
-        <script src="app/statsActions.js"></script>
-        <script src="app/importRouter.js"></script>
-        <script src="app/dropImport.js"></script>
-        <script src="app/hud.js"></script>
-        <script src="app/keyboard.js"></script>
-        <script src="main.js"></script>
+        <script src="src/core/random.js"></script>
+        <script src="src/core/math.js"></script>
+        <script src="src/core/bounds.js"></script>
+        <script src="src/core/intersection.js"></script>
+        <script src="src/core/color.js"></script>
+        <script src="src/core/network.js"></script>
+        <script src="src/core/sensor.js"></script>
+        <script src="src/core/road.js"></script>
+        <script src="src/core/controls.js"></script>
+        <script src="src/core/car.js"></script>
+        <script src="src/core/genetics.js"></script>
+        <script src="src/core/hallOfFame.js"></script>
+        <script src="src/core/traffic.js"></script>
+        <script src="src/core/stats.js"></script>
+        <script src="src/ui/visualizer.js"></script>
+        <script src="src/ui/statsChart.js"></script>
+        <script src="src/app/config.js"></script>
+        <script src="src/app/canvas.js"></script>
+        <script src="src/app/storage.js"></script>
+        <script src="src/app/settings.js"></script>
+        <script src="src/app/toast.js"></script>
+        <script src="src/app/brainValidation.js"></script>
+        <script src="src/app/geometry.js"></script>
+        <script src="src/app/course.js"></script>
+        <script src="src/app/bestBrain.js"></script>
+        <script src="src/app/evolution.js"></script>
+        <script src="src/app/simulation.js"></script>
+        <script src="src/app/presets.js"></script>
+        <script src="src/app/checkpointFile.js"></script>
+        <script src="src/app/presetBundle.js"></script>
+        <script src="src/app/presetList.js"></script>
+        <script src="src/app/replayRecorder.js"></script>
+        <script src="src/app/replayPlayer.js"></script>
+        <script src="src/app/replayInput.js"></script>
+        <script src="src/app/replayFile.js"></script>
+        <script src="src/app/brainFile.js"></script>
+        <script src="src/app/statsActions.js"></script>
+        <script src="src/app/importRouter.js"></script>
+        <script src="src/app/dropImport.js"></script>
+        <script src="src/app/hud.js"></script>
+        <script src="src/app/keyboard.js"></script>
+        <script src="src/main.js"></script>
     </body>
 </html>

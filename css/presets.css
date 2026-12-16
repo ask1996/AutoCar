@@ -1,0 +1,70 @@
+/* Preset buttons and the custom preset list. */
+
+#presetControl{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(0,0,0,0.15);
+    border-radius: 5px;
+    padding: 4px 5px 6px;
+    margin: 2px;
+    font-size: 11px;
+    font-family: monospace;
+    color: #222;
+}
+
+#presetControl label{
+    font-weight: bold;
+    margin-bottom: 2px;
+}
+
+#presetControl button{
+    width: 70px;
+    font-size: 11px;
+}
+
+#customPresetList{
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+}
+
+.customPresetRow{
+    display: flex;
+    align-items: center;
+    margin: 2px 0;
+}
+
+.customPresetRow button:first-child{
+    flex: 1;
+    width: auto;
+    min-width: 44px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.checkpointPresetBtn{
+    color: #6a1b9a;
+    font-weight: bold;
+}
+
+.renamePresetBtn,
+.exportPresetBtn{
+    width: 18px !important;
+    padding: 5px 0 7px 0 !important;
+    margin-left: 2px !important;
+}
+
+.deletePresetBtn{
+    width: 18px !important;
+    padding: 5px 0 7px 0 !important;
+    margin-left: 2px !important;
+    color: #900;
+}
+
+.deletePresetBtn:hover{
+    background: #c00;
+    color: white;
+}

@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { load } = require("./load");
 
-const ctx = load("utils.js");
+const ctx = load("src/core/math.js", "src/core/bounds.js", "src/core/intersection.js", "src/core/color.js");
 
 test("lerp interpolates between two values", () => {
     assert.equal(ctx.lerp(0, 10, 0), 0);

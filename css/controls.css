@@ -1,0 +1,107 @@
+/* Training controls: sliders, speed, course and evolve options. */
+
+#mutationControl{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(0,0,0,0.15);
+    border-radius: 5px;
+    padding: 4px 5px 6px;
+    margin: 2px;
+    font-size: 11px;
+    font-family: monospace;
+    color: #222;
+}
+
+#mutationControl label{
+    font-weight: bold;
+    margin-bottom: 2px;
+}
+
+#mutationControl input[type="range"]{
+    width: 80px;
+    cursor: pointer;
+}
+
+#mutationValue{
+    margin-top: 2px;
+    font-weight: bold;
+    color: #003399;
+}
+
+#popValue{
+    margin-top: 2px;
+    font-weight: bold;
+    color: #550033;
+}
+
+#speedControl{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 5px;
+    padding: 4px 5px 6px;
+    margin: 2px;
+    font-size: 11px;
+    font-family: monospace;
+    font-weight: bold;
+    color: #222;
+}
+
+#courseControl{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 5px;
+    padding: 4px 5px 6px;
+    margin: 2px;
+    font-size: 11px;
+    font-family: monospace;
+    color: #222;
+}
+
+#courseControl label{
+    font-weight: bold;
+}
+
+#courseControl input{
+    width: 80px;
+    font-family: monospace;
+    text-align: center;
+}
+
+#evolveControl{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(0,0,0,0.15);
+    border-radius: 5px;
+    padding: 4px 5px 6px;
+    margin: 2px;
+    font-size: 11px;
+    font-family: monospace;
+    color: #222;
+}
+
+#evolveControl label{
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#populationControl,
+#packControl{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(0,0,0,0.15);
+    border-radius: 5px;
+    padding: 4px 5px 6px;
+    margin: 2px;
+    font-size: 11px;
+    font-family: monospace;
+    color: #222;
+}
