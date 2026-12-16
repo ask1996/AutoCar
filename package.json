@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ask1996/AutoCar.git"
+    "url": "https://github.com/ask1996/AutomaticCarApp.git"
   },
   "scripts": {
     "check": "node scripts/check-syntax.js",
