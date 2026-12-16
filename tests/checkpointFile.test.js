@@ -3,8 +3,8 @@ const assert = require("node:assert/strict");
 const { load, lookup } = require("./load");
 
 const ctx = load(
-    "random.js", "utils.js", "network.js",
-    "app/brainValidation.js", "app/checkpointFile.js", "app/presetBundle.js", "app/importRouter.js"
+    "src/core/random.js", "src/core/math.js", "src/core/bounds.js", "src/core/intersection.js", "src/core/color.js", "src/core/network.js",
+    "src/app/brainValidation.js", "src/app/checkpointFile.js", "src/app/presetBundle.js", "src/app/importRouter.js"
 );
 // sliderRange() reads the slider limits from the page; with no page it
 // falls back to the defaults (population 20-200, mutation 0-1).

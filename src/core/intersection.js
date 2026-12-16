@@ -1,7 +1,6 @@
-
-function lerp(A,B,t){
-    return A+(B-A)*t;
-}
+// Segment and polygon intersection tests, used for collisions and sensor
+// readings. polysIntersect reports whether any edge of one polygon crosses
+// any edge of the other.
 
 // Where segment AB crosses segment CD, or null if they do not touch.
 // `offset` is how far along AB the crossing is (0 at A, 1 at B), which the
@@ -30,25 +29,6 @@ function getIntersection(A,B,C,D){
     return null;
 }
 
-// Axis-aligned bounding box of a polygon or polyline.
-function polygonBounds(poly){
-    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
-    for(const p of poly){
-        if(p.x<minX) minX=p.x;
-        if(p.x>maxX) maxX=p.x;
-        if(p.y<minY) minY=p.y;
-        if(p.y>maxY) maxY=p.y;
-    }
-    return {minX,maxX,minY,maxY};
-}
-
-// True when two bounding boxes touch or overlap. Cheap broad-phase test:
-// if the boxes are apart, the shapes inside them cannot intersect.
-function boundsOverlap(a,b){
-    return a.minX<=b.maxX && a.maxX>=b.minX &&
-        a.minY<=b.maxY && a.maxY>=b.minY;
-}
-
 function polysIntersect(poly1,poly2){
     for(let i=0;i<poly1.length;i++){
         for(let j=0;j<poly2.length;j++){
@@ -65,15 +45,4 @@ function polysIntersect(poly1,poly2){
     }
 
     return false;
-}
-
-
-// Colour for a weight, bias or activation in [-1, 1]: yellow for positive,
-// blue for negative, more opaque the larger the magnitude.
-function getRGBA(value){
-    const alpha=Math.abs(value);
-    const R=value<0?0:255;
-    const G=R;
-    const B=value>0?0:255;
-    return `rgba(${R},${G},${B},${alpha})`;
 }

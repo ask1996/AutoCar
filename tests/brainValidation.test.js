@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { load, lookup } = require("./load");
 
-const ctx = load("random.js", "utils.js", "network.js", "app/brainValidation.js");
+const ctx = load("src/core/random.js", "src/core/math.js", "src/core/bounds.js", "src/core/intersection.js", "src/core/color.js", "src/core/network.js", "src/app/brainValidation.js");
 const NeuralNetwork = lookup(ctx, "NeuralNetwork");
 const { isCompatibleBrain, isFiniteNumberArray, cleanBrain } = ctx;
 

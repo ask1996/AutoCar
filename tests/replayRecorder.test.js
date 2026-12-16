@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { load, lookup } = require("./load");
 
-const ctx = load("app/config.js", "app/replayRecorder.js");
+const ctx = load("src/app/config.js", "src/app/replayRecorder.js");
 const { capturePack, captureTraffic, isValidReplayFrames, isValidPackEntry } = ctx;
 
 const car = (x, y, angle = 0, damaged = false) => ({ x, y, angle, damaged });

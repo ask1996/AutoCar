@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { load, lookup } = require("./load");
 
-const Road = lookup(load("utils.js", "road.js"), "Road");
+const Road = lookup(load("src/core/math.js", "src/core/bounds.js", "src/core/intersection.js", "src/core/color.js", "src/core/road.js"), "Road");
 
 test("road edges are centred on x", () => {
     const road = new Road(100, 180);

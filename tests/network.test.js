@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { load, lookup } = require("./load");
 
-const ctx = load("utils.js", "network.js");
+const ctx = load("src/core/math.js", "src/core/bounds.js", "src/core/intersection.js", "src/core/color.js", "src/core/network.js");
 const NeuralNetwork = lookup(ctx, "NeuralNetwork");
 
 function snapshot(network) {
@@ -96,7 +96,7 @@ test("a partial mutation moves each value part of the way", () => {
 });
 
 test("a seeded rng makes construction and mutation reproducible", () => {
-    const rctx = load("random.js");
+    const rctx = load("src/core/random.js");
     const make = () => {
         const rng = rctx.createRng("seed");
         const net = new NeuralNetwork([5, 6, 4], rng);
@@ -107,7 +107,7 @@ test("a seeded rng makes construction and mutation reproducible", () => {
 });
 
 test("different seeds give different networks", () => {
-    const rctx = load("random.js");
+    const rctx = load("src/core/random.js");
     const a = snapshot(new NeuralNetwork([5, 6, 4], rctx.createRng(1)));
     const b = snapshot(new NeuralNetwork([5, 6, 4], rctx.createRng(2)));
     assert.notDeepEqual(a, b);

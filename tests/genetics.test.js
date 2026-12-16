@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { load, lookup } = require("./load");
 
-const ctx = load("random.js", "utils.js", "network.js", "genetics.js");
+const ctx = load("src/core/random.js", "src/core/math.js", "src/core/bounds.js", "src/core/intersection.js", "src/core/color.js", "src/core/network.js", "src/core/genetics.js", "src/core/hallOfFame.js");
 const Genetics = lookup(ctx, "Genetics");
 const NeuralNetwork = lookup(ctx, "NeuralNetwork");
 

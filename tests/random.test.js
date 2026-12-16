@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { load } = require("./load");
 
-const ctx = load("random.js");
+const ctx = load("src/core/random.js");
 
 test("the same seed gives the same sequence", () => {
     const a = ctx.createRng(42);

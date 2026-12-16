@@ -16,8 +16,10 @@ function memoryStorage(initial = {}) {
 
 function loadStats(storage) {
     const context = vm.createContext({ Math, JSON, localStorage: storage });
-    const code = fs.readFileSync(path.join(__dirname, "..", "stats.js"), "utf8");
-    vm.runInContext(code, context);
+    for (const file of ["src/core/stats.js", "src/ui/statsChart.js"]) {
+        const code = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+        vm.runInContext(code, context, { filename: file });
+    }
     return vm.runInContext("GenerationStats", context);
 }
 

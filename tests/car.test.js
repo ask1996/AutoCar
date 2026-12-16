@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { load, lookup } = require("./load");
 
-const ctx = load("utils.js", "network.js", "sensor.js", "controls.js", "car.js");
+const ctx = load("src/core/math.js", "src/core/bounds.js", "src/core/intersection.js", "src/core/color.js", "src/core/network.js", "src/core/sensor.js", "src/core/controls.js", "src/core/car.js");
 const Car = lookup(ctx, "Car");
 
 // Borders far away from the car so nothing collides unless a test wants it.
