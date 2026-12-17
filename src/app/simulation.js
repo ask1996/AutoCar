@@ -29,6 +29,10 @@ function restartSim(brains){
     replayPaused=false;
     replayIndex=0;
     selectedGhost=null;
+    // These cars used the slider's rate, so the HUD must stop showing the
+    // boosted rate of the last auto-evolved generation. Auto-evolve sets
+    // it again right after calling restartSim.
+    effectiveMutationRate=null;
 }
 
 function generateCars(N){
