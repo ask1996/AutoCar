@@ -18,7 +18,7 @@ No build step or dependencies. Open `index.html` in a browser.
 
 ### Keyboard shortcuts
 
-| Key | Action |
+| Key | Action | 
 | --- | --- |
 | `S` | Save the leader's brain |
 | `R` | Restart the generation |
