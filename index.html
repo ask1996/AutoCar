@@ -92,6 +92,8 @@
             </div>
             <button onclick="restartSim()" title="Respawn cars with current mutation rate (R)">Restart</button>
             <div id="utilityControl">
+                <button id="benchmarkBtn" onclick="runBenchmark()" title="Drive the saved brain (or the leader's, if none is saved) unmutated on 10 endless roads it never trained on, and show how far it gets (B)">Benchmark</button>
+                <div id="benchmarkResult" aria-live="polite"></div>
                 <button onclick="copySettingsLink()" title="Copy a link that opens the simulator with the current settings">Share Settings</button>
                 <button onclick="toggleHelp()" title="Keyboard shortcuts (?)">Help</button>
             </div>
@@ -135,6 +137,7 @@
         <script src="src/core/genetics.js"></script>
         <script src="src/core/hallOfFame.js"></script>
         <script src="src/core/traffic.js"></script>
+        <script src="src/core/benchmark.js"></script>
         <script src="src/core/stats.js"></script>
         <script src="src/core/trainingSummary.js"></script>
         <script src="src/core/perfMeter.js"></script>
@@ -156,6 +159,7 @@
         <script src="src/app/bestBrain.js"></script>
         <script src="src/app/evolution.js"></script>
         <script src="src/app/simulation.js"></script>
+        <script src="src/app/benchmarkRunner.js"></script>
         <script src="src/app/presets.js"></script>
         <script src="src/app/checkpointFile.js"></script>
         <script src="src/app/presetBundle.js"></script>
