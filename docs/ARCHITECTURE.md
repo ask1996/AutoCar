@@ -75,6 +75,18 @@ replaces the last bred child of every new generation. With adaptive
 mutation on, `Genetics.adaptiveMutationRate` raises the rate while
 `Genetics.stagnation(history)` shows no new best.
 
+## Benchmark (`src/core/benchmark.js`)
+
+`BenchmarkRoad` drives one copy of a brain, alone, on the endless road for
+one seed. Each tick runs the same steps as `stepSimulation` (traffic
+upkeep, traffic moves, `Car.update`, `checkStall`, the time limit) with no
+drawing. `step(n)` runs at most `n` ticks, so `src/app/benchmarkRunner.js`
+spreads the roads over several frames with `setTimeout` instead of
+blocking the page. `Benchmark.seeds(base)` gives `<base>/bench-1` ...
+`<base>/bench-10`, which never match a training seed (`<base>` or
+`<base>#N`), and `Benchmark.summarize` reduces the per-road results to
+mean, worst, best and outcome counts.
+
 ## Replays
 
 Each simulation step of a generation appends a frame:

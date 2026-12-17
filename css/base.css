@@ -13,6 +13,13 @@ body{
 #verticalButtons{
     display: flex;
     flex-direction: column;
+    /* The page never scrolls (the canvases fill the window), and the
+       controls are taller than most windows, so the panel scrolls on its
+       own; otherwise everything below the fold could not be reached. */
+    max-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
 }
 
 button{

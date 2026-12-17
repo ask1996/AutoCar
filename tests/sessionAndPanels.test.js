@@ -158,3 +158,12 @@ test("every shortcut has keys and an action, and keys are formatted", () => {
     assert.equal(formatShortcutKeys(["+", "-"]), "+ / -");
     assert.ok(SHORTCUTS.some(s => s.keys.includes("?")));
 });
+
+test("every shortcut in the help list is documented in the README", () => {
+    const readme = require("fs").readFileSync(require("path").join(__dirname, "..", "README.md"), "utf8");
+    for (const s of SHORTCUTS) {
+        for (const key of s.keys) {
+            assert.ok(readme.includes("`" + key + "`"), "README does not mention `" + key + "`");
+        }
+    }
+});

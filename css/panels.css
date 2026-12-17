@@ -60,6 +60,20 @@
     text-align: center;
 }
 
+#benchmarkResult{
+    max-width: 120px;
+    margin: 2px auto 4px;
+    font-size: 10px;
+    font-family: monospace;
+    color: #222;
+    text-align: center;
+    white-space: pre-line;
+}
+
+#benchmarkResult:empty{
+    display: none;
+}
+
 #helpOverlay{
     position: fixed;
     inset: 0;
