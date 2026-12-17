@@ -1,11 +1,21 @@
 // The heads-up display drawn over the live simulation.
 
+// How a finished generation ended, from GenerationStats.countOutcomes:
+// any car still driving at the time limit means time ran out; otherwise
+// every car crashed, every car stalled, or a mix of both.
+function generationEndLabel(outcomes){
+    if(outcomes.timeout>0) return "Time's up";
+    if(outcomes.crashed===0 && outcomes.stalled>0) return "All stalled";
+    if(outcomes.stalled===0) return "All crashed";
+    return "All out";
+}
+
 function drawHUD(time){
     const alive=cars.filter(c=>!c.damaged).length;
     const dist=Math.max(0,Math.round(START_Y-bestCar.y));
     const gen=genStats.generation+(generationEnded?0:1);
 
-    // The box grows to fit the "All crashed" line when a generation ends.
+    // The box grows to fit the end-of-generation line.
     const boxHeight=generationEnded?98:80;
 
     carCtx.save();
@@ -50,7 +60,8 @@ function drawHUD(time){
         carCtx.fillRect(5,5,190,boxHeight);
         carCtx.fillStyle="#00e676";
         carCtx.font="bold 11px monospace";
-        carCtx.fillText("All crashed — save & restart",12,93);
+        const ending=generationEndLabel(GenerationStats.countOutcomes(cars));
+        carCtx.fillText(ending+" — save & restart",12,93);
     }
     carCtx.restore();
 }
