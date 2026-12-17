@@ -5,6 +5,7 @@
 const KEYBOARD_SHORTCUTS=[
     {keys:["S"],action:"Save the leader's brain"},
     {keys:["R"],action:"Restart the generation"},
+    {keys:["B"],action:"Benchmark the saved brain on unseen roads"},
     {keys:["P"],action:"Pause or resume training"},
     {keys:["+","-"],action:"Faster or slower simulation"},
     {keys:["F"],action:"Show or hide the performance meter"},

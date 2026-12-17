@@ -1,7 +1,8 @@
 // Keyboard shortcuts.
 
-// S = Save, R = Restart, P = pause training, Space = pause the replay,
-// F = performance meter, ? or H = help (the full list is in helpOverlay.js).
+// S = Save, R = Restart, B = benchmark, P = pause training, Space = pause
+// the replay, F = performance meter, ? or H = help (the full list is in
+// helpOverlay.js).
 // Ignored while typing in a field or with a
 // modifier held, so Ctrl+S / Ctrl+R keep their browser meaning.
 document.addEventListener("keydown",(event)=>{
@@ -24,6 +25,9 @@ document.addEventListener("keydown",(event)=>{
     }else if(key==="r"){
         event.preventDefault();
         restartSim();
+    }else if(key==="b"){
+        event.preventDefault();
+        runBenchmark();
     }else if(key==="+" || key==="=" || key==="-"){
         event.preventDefault();
         changeSimSpeed(key==="-" ? -1 : 1);
