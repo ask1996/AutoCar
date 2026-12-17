@@ -22,6 +22,7 @@ No build step or dependencies. Open `index.html` in a browser.
 | --- | --- |
 | `S` | Save the leader's brain |
 | `R` | Restart the generation |
+| `B` | Benchmark the saved brain on unseen roads |
 | `P` | Pause or resume training |
 | `+` / `-` | Speed the simulation up / down (1× to 16×) |
 | `Space` | Pause or resume a replay |
@@ -45,6 +46,9 @@ No build step or dependencies. Open `index.html` in a browser.
   generations; the population is probably too similar to escape.
 - **Pause to inspect.** Press `P` to freeze the cars and look at the
   sensor rays and the network diagram at the moment of a crash.
+- **Benchmark before you trust it.** A brain that does well on its
+  training road may have only memorised it. Press `B` to drive it on ten
+  roads it has never seen; a high worst score is the sign it can drive.
 
 ## How it works
 
@@ -128,6 +132,7 @@ For how a simulation step and a generation flow through these files, see
 | `src/core/hallOfFame.js` | The best brains kept across generations |
 | `src/core/traffic.js` | Endless procedural traffic generator |
 | `src/core/stats.js` | Per-generation stats, summaries and CSV |
+| `src/core/benchmark.js` | Drives one brain on unseen endless roads and scores it |
 | `src/core/trainingSummary.js` | Best distance, recent gain and stagnation in one line |
 | `src/core/perfMeter.js` | Frames and simulation steps per second |
 | `src/ui/visualizer.js` | Draws the live network on the right-hand canvas |
@@ -148,6 +153,7 @@ For how a simulation step and a generation flow through these files, see
 | `src/app/bestBrain.js` | Saving, loading and deleting the best brain |
 | `src/app/evolution.js` | Auto-evolve and the hall of fame |
 | `src/app/simulation.js` | Creating cars, restarting and one simulation tick |
+| `src/app/benchmarkRunner.js` | The Benchmark button: runs roads between frames, shows the result |
 | `src/app/presets.js` | Built-in and custom presets, checkpoints |
 | `src/app/checkpointFile.js` | Checkpoint file export and validated import |
 | `src/app/presetBundle.js` | Export and import of every preset in one file |
@@ -226,6 +232,21 @@ on its own) asks for confirmation, replaces all of it and reloads.
 Each part is validated separately. A brain from a different network, a
 broken hall of fame entry or an out-of-range preset is listed and skipped;
 the rest is still restored.
+
+## Benchmark
+
+**Benchmark** (or `B`) drives the saved brain, unmutated and on its own,
+on 10 endless roads it was never trained on, and lists the mean, worst and
+best distance and how many roads it was still driving at the time limit.
+With no saved brain it benchmarks the current leader. The roads use the
+seeds `<seed>/bench-1` to `<seed>/bench-10`, where `<seed>` is the Course
+seed box, and follow the Ramp checkbox, so they are the same kind of road
+as the training ones but never one of them. The same brain and seed always
+give the same score, so you can compare brains fairly.
+
+The roads run a slice at a time between frames, so training carries on
+while the benchmark runs. Each road's result is also printed as a table
+in the browser console.
 
 ## Hall of fame panel
 
