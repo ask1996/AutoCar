@@ -2,6 +2,29 @@
 
 Notable changes to the simulator. Dates are when the change reached `main`.
 
+## 2026-12-17
+
+### Added
+
+- **Benchmark** (`B`) drives the saved brain on 10 endless roads it never
+  trained on and shows the mean, worst and best distance, to tell a brain
+  that can drive from one that memorised its road.
+- The HUD says how a generation ended: all crashed, all stalled, time's
+  up, or a mix.
+
+### Changed
+
+- **Save** asks before replacing a saved brain that went further than the
+  leader, and records the furthest distance the leader reached.
+
+### Fixed
+
+- A manual restart no longer keeps showing the boosted mutation rate of
+  the last auto-evolved generation on the HUD.
+- The control panel scrolls when it is taller than the window. Before,
+  Restart, Help and the replay controls were cut off and could not be
+  reached on most screens.
+
 ## 2026-12-16
 
 ### Added
