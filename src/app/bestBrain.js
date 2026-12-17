@@ -42,10 +42,20 @@ function keepIfBest(brain,distance){
     return true;
 }
 
+// Saves the leader's brain with the furthest distance it reached (the same
+// measure auto-evolve uses). If the saved brain went further, asks first:
+// overwriting it by accident throws away the better brain.
 function save(){
+    const dist=Math.round(Genetics.fitnessOf(bestCar,START_Y));
+    const saved=Math.round(getSavedBestDistance());
+    if(saved>dist && localStorage.getItem("bestBrain") &&
+        !confirm("The saved brain reached "+saved+"px, further than the leader's "+
+            dist+"px. Replace it with the leader's brain anyway?")){
+        showToast("Kept the saved brain ("+saved+"px).");
+        return;
+    }
     localStorage.setItem("bestBrain",
         JSON.stringify(bestCar.brain));
-    const dist=Math.max(0,Math.round(START_Y-bestCar.y));
     localStorage.setItem("bestDistance",String(dist));
     updateBestDistanceLabel();
     showToast("Saved the leader's brain ("+dist+"px). Restart to train from it.");
